@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Nightbeat NYC</title>
+<meta name="claude:search" content="A dark New York City scanner that moves across a precinct map from area to area and breaks in with official Notify NYC alerts. Pick a police precinct to see which serious crimes are reported there, at what hours, and whether they are up or down on a year ago. Also has a night replay of real 911 calls on a dark map. Also a crime map, precinct lookup or police scanner replay.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#050506;--panel:#101013;--land:#1f1f24;--bone:#ece8df;--ink:#dedbd4;--soft:#a3a09a}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;line-height:1.05;margin:0;color:var(--bone);text-wrap:balance}
+p{margin:0}a{color:var(--bone)}[hidden]{display:none!important}
+button,select{font:600 16px Barlow,system-ui,sans-serif;min-height:44px;border:0;border-radius:10px;background:var(--land);color:var(--ink);padding:0 14px;cursor:pointer}
+:focus-visible{outline:3px solid var(--bone);outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding-block:12px}
+#top h1{font-size:28px}nav{display:flex;gap:6px}nav button{padding:0 12px}nav button[aria-current=page]{background:var(--bone);color:#050506}
+#sos{background:#17171b;font-size:15px}#sos p{padding-block:8px}
+</style>
+<header class="wrap" id="top"><h1>Nightbeat NYC</h1><nav aria-label="Sections"><button data-v="live">Live</button><button data-v="area">Your area</button><button data-v="alerts">Alerts</button><button data-v="replay">Replay</button></nav></header>
+<div id="sos"><p class="wrap">In an emergency, call <strong>911</strong>. Nightbeat is independent, <span id="more">isn't an emergency service and isn't run by the NYPD or the city.</span><span id="less">not an emergency service.</span></p></div>
+<style>
+#area{display:grid;gap:24px;padding-block:20px 48px}
+#pick{display:grid;gap:8px}#pick label{font-weight:600}#pick select{width:100%;font-size:18px;min-height:52px}
+#map{background:#020203;border-radius:14px;overflow:hidden;height:320px}#map svg{width:100%;height:100%;display:block}
+#map path{fill:#1a1a1e;stroke:#020203;stroke-width:1;cursor:pointer}#map path:hover{fill:#3a3936}#map path.on{fill:var(--bone)}
+#name{font-size:clamp(34px,6vw,50px)}#sum{font-size:20px;margin-top:10px;max-width:46ch}
+.two{display:grid;gap:28px;margin-top:28px}.two h3{font-size:26px;margin-bottom:12px}
+.k{margin-bottom:14px}.k div{display:flex;justify-content:space-between;gap:12px}.k b{font-weight:600}.k span{color:var(--soft);font-size:15px;text-align:right}
+.k i{display:block;height:12px;border-radius:3px;background:var(--bone);margin-top:4px;min-width:2px}.k i+i{height:6px;background:#66635d}
+.h{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;align-items:center;gap:10px;min-height:34px;font-size:16px}.h i{display:block;height:18px;border-radius:3px;background:#5c5a55}.h>span:first-child{white-space:nowrap}.h.top i{background:var(--bone)}.h.top{font-weight:600}.h span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.note{color:var(--soft);font-size:15px;max-width:65ch;margin-top:12px}.note+.note{margin-top:8px}
+@media(min-width:900px){#area{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start;gap:40px}#left{position:sticky;top:16px;display:grid;gap:16px}#map{height:560px}.two{grid-template-columns:1fr 1fr}}
+#left{display:grid;gap:16px}
+</style>
+<main>
+<section id="live" class="frame" data-view></section>
+<section id="area" class="wrap" data-view hidden>
+<div id="left"><div id="pick"><label for="pct">Choose your neighborhood</label><select id="pct"></select></div><div id="map" role="img" aria-label="Map of police precincts. The list above selects the same areas."><svg id="svg" viewBox="0 0 820 810"></svg></div></div>
+<div><h2 id="name">Loading</h2><p id="sum" role="status"></p>
+<div class="two"><div><h3>What gets reported</h3><div id="kinds"></div><p class="note" id="key"></p></div><div><h3>When it happens</h3><div id="hours"></div><p class="note" id="peak"></p></div></div>
+<p class="note" id="split" hidden></p>
+<p class="note">These are crimes reported to police, not everything that happens. Busy areas full of workers and visitors see more reports, so a bigger number doesn't mean you're more likely to be a victim there. Murder and sexual offenses aren't shown.</p>
+<p class="note">Source: NYPD complaint data, <a href="https://data.cityofnewyork.us/d/5uac-w243">this year</a> and <a href="https://data.cityofnewyork.us/d/qgea-i56i">earlier years</a>. The city updates it about every three months. Nightbeat doesn't collect your location or ask you to sign in.</p></div>
+</section>
+<style>
+#alerts{padding-block:24px 48px;max-width:860px}#alerts h2{font-size:clamp(34px,6vw,48px)}#fresh{margin:8px 0 16px;color:var(--soft)}
+#filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}#list{list-style:none;padding:0;margin:0}#list li{padding:18px 0;border-top:1px solid #2a2a2f}#list h3{font-size:25px}#list time{color:var(--soft);font-size:15px}#list p{margin-top:6px;overflow-wrap:anywhere}
+</style>
+<section id="alerts" class="wrap" data-view hidden><h2>Official city alerts</h2><p id="fresh" role="status"></p><div id="filters"><select id="where" aria-label="Borough"><option value="">All boroughs</option><option value="MN">Manhattan</option><option value="BX">Bronx</option><option value="BK">Brooklyn</option><option value="QN">Queens</option><option value="SI">Staten Island</option></select><select id="lang" aria-label="Language"></select></div><ul id="list"></ul><p class="note">These messages come from <a href="https://a858-nycnotify.nyc.gov/notifynyc/">Notify NYC</a>, the city's official alert service. They can reach this page late, so sign up there to get them directly.</p></section>
+<style>.frame iframe{display:block;width:100%;height:calc(100vh - 168px);height:calc(100dvh - 168px);min-height:620px;border:0;background:#050506}@media(min-width:900px){.frame iframe{height:calc(100vh - 108px);height:calc(100dvh - 108px)}}</style>
+<section id="replay" class="frame" data-view hidden></section>
+</main>
+<script src="alerts.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),B=[['Manhattan',34],['Bronx',52],['Brooklyn',94],['Queens',116],['Staten Island',123]];
+const NAMES={1:'Tribeca, SoHo and Financial District',5:'Chinatown and Little Italy',6:'Greenwich Village and West Village',7:'Lower East Side',9:'East Village',10:'Chelsea and Hudson Yards',13:'Gramercy and Flatiron',14:'Midtown South and Times Square',17:'Murray Hill and Turtle Bay',18:"Midtown North and Hell's Kitchen",19:'Upper East Side',20:'Upper West Side, south',22:'Central Park',23:'East Harlem, south',24:'Upper West Side, north',25:'East Harlem, north',26:'Morningside Heights',28:'Central Harlem, south',30:'Hamilton Heights',32:'Central Harlem, north',33:'Washington Heights, south',34:'Washington Heights, north, and Inwood',40:'Mott Haven and Melrose',41:'Hunts Point and Longwood',42:'Morrisania',43:'Soundview and Parkchester',44:'Highbridge and Concourse',45:'Throgs Neck and Co-op City',46:'University Heights and Mount Hope',47:'Wakefield and Williamsbridge',48:'Belmont and East Tremont',49:'Pelham Parkway and Morris Park',50:'Riverdale and Kingsbridge',52:'Norwood and Bedford Park',60:'Coney Island and Brighton Beach',61:'Sheepshead Bay',62:'Bensonhurst and Bath Beach',63:'Marine Park and Mill Basin',66:'Borough Park',67:'East Flatbush',68:'Bay Ridge and Dyker Heights',69:'Canarsie',70:'Flatbush and Midwood',71:'Crown Heights, south',72:'Sunset Park and Windsor Terrace',73:'Brownsville and Ocean Hill',75:'East New York and Cypress Hills',76:'Red Hook and Carroll Gardens',77:'Crown Heights, north',78:'Park Slope',79:'Bedford-Stuyvesant, west',81:'Bedford-Stuyvesant, east',83:'Bushwick',84:'Downtown Brooklyn and Brooklyn Heights',88:'Fort Greene and Clinton Hill',90:'Williamsburg',94:'Greenpoint',100:'Rockaway Beach and Broad Channel',101:'Far Rockaway',102:'Richmond Hill and Woodhaven',103:'Jamaica and Hollis',104:'Ridgewood and Maspeth',105:'Queens Village and Bellerose',106:'Ozone Park and Howard Beach',107:'Fresh Meadows and Kew Gardens Hills',108:'Long Island City and Woodside',109:'Flushing and Whitestone',110:'Elmhurst and Corona',111:'Bayside and Little Neck',112:'Forest Hills and Rego Park',113:'South Jamaica and St. Albans',114:'Astoria',115:'Jackson Heights and East Elmhurst',116:'Rosedale and Laurelton',120:'St. George and Stapleton',121:'Mariners Harbor and New Springville',122:'New Dorp and South Beach',123:'Tottenville and Eltingville'};
+const KIND=['Robbery','Serious assault','Burglary','Major theft','Car theft'],HRS=['12am–4am','4am–8am','8am–noon','Noon–4pm','4pm–8pm','8pm–12am'],SPLIT={116:105,121:120};
+const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'),boro=n=>B.find(b=>n<=b[1])[0],sum=a=>a.reduce((x,y)=>x+y,0),fmt=n=>n.toLocaleString('en-US');
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const day=(s,o)=>new Date(s+'T12:00').toLocaleDateString('en-US',o);
+let D=null,cur=+(localStorageGet('nbPct'))||90;
+function localStorageGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+// Two counts differ clearly only when the gap is bigger than ordinary chance: about two standard deviations of a Poisson count
+const trend=(a,b)=>{const g=a-b;return Math.abs(g)<=2*Math.sqrt(a+b)?0:Math.sign(g)};
+const pc=(a,b)=>Math.round(Math.abs(a-b)/b*100)+'%';
+const show=(p,push)=>{if(!D||!D.rows[p])return;cur=p;$('pct').value=p;try{localStorage.setItem('nbPct',p)}catch(e){}
+ if(push)history.replaceState(null,'','#precinct-'+p);
+ const r=D.rows[p],a=sum(r.now),b=sum(r.before),t=trend(a,b),per=a/D.days,span=day(D.start,{month:'long'})+' to '+day(D.end,{month:'long',year:'numeric'});
+ $('name').textContent=NAMES[p]||ord(p)+' Precinct';
+ $('sum').textContent=`${fmt(a)} serious crimes were reported in the ${ord(p)} Precinct from ${span}, about ${per>=1.5?Math.round(per)+' a day':Math.round(per*7)+' a week'}. `+(t?`That's ${t>0?'up':'down'} ${pc(a,b)} on the same months a year earlier.`:'That\'s about the same as a year earlier.');
+ const mx=Math.max(...r.now,...r.before,1);
+ $('kinds').replaceChildren(...KIND.map((k,i)=>{const x=r.now[i],y=r.before[i],q=trend(x,y),d=el('div','k'),h=el('div'),n=el('i'),m=el('i');h.append(el('b','',k),el('span','',`${fmt(x)}, ${q?(q>0?'up':'down')+' from '+fmt(y):'similar to '+fmt(y)}`));n.style.width=x/mx*100+'%';m.style.width=y/mx*100+'%';d.append(h,n,m);return d}));
+ $('key').textContent=`Bright bar: ${D.end.slice(0,4)}. Thin bar: ${+D.end.slice(0,4)-1}. "Similar" means the gap is small enough to be chance. Major theft is mostly property worth over $1,000, plus pickpocketing and snatching.`;
+ const hm=Math.max(...r.hours),top=r.hours.indexOf(hm);
+ $('hours').replaceChildren(...HRS.map((h,i)=>{const d=el('div','h'+(i===top?' top':'')),w=el('span'),v=el('i');v.style.width=r.hours[i]/hm*100+'%';w.append(v);d.append(el('span','',h),w,el('span','',fmt(r.hours[i])));return d}));
+ $('peak').textContent='Based on when each crime was said to have started. Some reports use midnight when the time is unknown, so 12am to 4am may look higher than it was.';
+ $('split').hidden=!SPLIT[p];if(SPLIT[p])$('split').textContent=`The ${ord(p)} is a newer precinct. The map highlights the ${ord(SPLIT[p])}, as it was drawn before the change, so treat its outline as approximate.`;
+ for(const e of $('svg').children)e.classList.toggle('on',+e.dataset.p===(SPLIT[p]||p))};
+let A={updated:null,items:[]};
+const alerts=()=>{const w=$('where').value,l=$('lang').value||'English',now=Date.now(),age=A.updated?(now-Date.parse(A.updated))/6e4:null;
+ $('fresh').textContent=age==null?'Live alerts aren\'t loaded here right now. See Notify NYC below for the latest.':age>180?'These may be out of date: the last check was '+new Date(A.updated).toLocaleString()+'. See Notify NYC for the latest.':'Last checked '+(age<2?'just now':Math.round(age)+' minutes ago')+'. Showing the last three days.';
+ const L=A.items.filter(x=>x.lang===l&&(!w||!x.boros.length||x.boros.includes(w)));
+ $('list').replaceChildren(...L.map(x=>{const li=el('li'),t=el('time','',new Date(x.time).toLocaleString('en-US',{timeZone:'America/New_York',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' in New York');li.dir='auto';li.append(el('h3','',x.title),t,el('p','',x.text));return li}));
+ if(A.updated&&!L.length)$('list').append(el('li','','No alerts match this choice.'))};
+const view=()=>{const h=location.hash.slice(1),m=h.match(/^precinct-(\d+)$/),v=m?'area':['alerts','replay'].includes(h)?h:'live',big=v==='live'||v==='replay';$('more').hidden=big;$('less').hidden=!big;if(m)show(+m[1]);
+ for(const s of document.querySelectorAll('[data-view]'))s.hidden=s.id!==v;
+ for(const b of document.querySelectorAll('nav button'))b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+ for(const f of document.querySelectorAll('.frame'))if(f.id!==v)f.replaceChildren();else if(!f.firstChild){const e=el('iframe');e.src=v+'.html';e.title=v==='live'?'Live city scanner':'Replay of real 911 calls';e.allow='autoplay';f.append(e)}};
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{location.hash=b.dataset.v==='area'?'precinct-'+cur:b.dataset.v};
+addEventListener('hashchange',view);$('pct').onchange=e=>show(+e.target.value,true);$('where').onchange=$('lang').onchange=alerts;
+const get=f=>fetch(f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(f);return r.json()});
+view();
+Promise.all([get('data/crime.json'),get('data/precincts.json')]).then(([c,m])=>{D=c;
+ for(const[b,max]of B){const g=el('optgroup');g.label=b;for(const p of Object.keys(c.rows).map(Number).filter(p=>boro(p)===b).sort((x,y)=>(NAMES[x]||'').localeCompare(NAMES[y]||'')))g.append(new Option(`${NAMES[p]||'Precinct'} (${ord(p)})`,p));$('pct').append(g)}
+ for(const q of m){const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',q[3]);e.dataset.p=q[0];const t=document.createElementNS('http://www.w3.org/2000/svg','title');t.textContent=NAMES[q[0]]||'';e.append(t);e.onclick=()=>show(q[0],true);$('svg').append(e)}
+ const h=location.hash.match(/^#precinct-(\d+)$/);show(h&&c.rows[h[1]]?+h[1]:c.rows[cur]?cur:90)}).catch(()=>{$('name').textContent='The figures did not load';$('sum').textContent='Check your connection and refresh the page.'});
+const refresh=()=>loadAlerts().then(a=>{A=a;const was=$('lang').value||'English',S=[...new Set(['English',...a.items.map(x=>x.lang)])];S.sort((x,y)=>(y==='English')-(x==='English')||x.localeCompare(y));$('lang').replaceChildren(...S.map(x=>new Option(x)));$('lang').value=S.includes(was)?was:'English';alerts()}).catch(()=>{$('fresh').textContent='Alerts did not load. See Notify NYC directly.'});
+refresh();setInterval(refresh,300000);
+}
+</script></body></html>
