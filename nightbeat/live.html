@@ -129,7 +129,7 @@ $('open').append(...OPEN.map(c=>{const e=chan('a',...c);e.href='https://openmhz.
 $('shut').append(...Object.keys(NAMES).map(Number).map(p=>chan('div',pname(p),NAMES[p]+', '+boro(p),MHZ[p])));
 $('radio-link').onclick=()=>{if(live)hang();else $('dlg').showModal()};$('connect').onclick=connect;$('dlgx').onclick=()=>$('dlg').close();
 // spoken lines use the device's own voice when it has one, which sounds more natural
-const natural=()=>{if(!snd||!cur||cur.pcm||live||!window.speechSynthesis)return false;const V=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));if(!V.length)return false;
+const natural=()=>{if(!snd||!cur||cur.pcm||live||!window.speechSynthesis)return false;const V=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));if(!V.length)return false;
  const u=new SpeechSynthesisUtterance(cur.line),id=req;u.voice=V.find(v=>/natural|neural|premium|enhanced/i.test(v.name))||V.find(v=>/google|samantha|aria|guy|jenny/i.test(v.name))||V[0];u.lang='en-US';u.rate=1.02;u.pitch=.95;
  talk=performance.now()+20000;u.onend=u.onerror=()=>{if(id===req)talk=performance.now()};speechSynthesis.cancel();speechSynthesis.speak(u);return true};
 // clips the viewer opened: decoded and played here, never uploaded
@@ -161,7 +161,12 @@ const stop=()=>{try{speechSynthesis.cancel()}catch(e){}try{src&&src.stop()}catch
 const play=()=>{stop();if(!snd||!clip)return;const off=(performance.now()-clip.t)/1000;if(off>=clip.pcm.length/clip.rate)return;
  const b=ac.createBuffer(1,clip.pcm.length,clip.rate);b.copyToChannel(clip.pcm,0);src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0,Math.max(0,off))};
 const dead=()=>{vw=null;talk=0;$('state').textContent='Voice could not load'};
-const say=t=>{stop();clip=null;if(vw)vw.postMessage({id:++req,text:t})};
+// most lines are recorded in a natural voice (Kokoro, Apache 2.0); anything new falls back to the built-in engine
+const LINES=fetch('voice/lines.json').then(r=>r.ok?r.json():{}).catch(()=>({}));try{speechSynthesis.getVoices()}catch(e){}
+const say=async t=>{stop();clip=null;const id=++req,f=(await LINES)[t];if(id!==req)return;
+ if(f)try{const r=await fetch(f);if(!r.ok)throw Error(f);const b=await new OfflineAudioContext(1,1,22050).decodeAudioData(await r.arrayBuffer());if(id!==req)return;
+  clip={pcm:b.getChannelData(0),rate:b.sampleRate,t:performance.now()};talk=clip.t+b.duration*1000;$('state').textContent='Simulated voice';play();return}catch(e){if(id!==req)return}
+ if(vw)vw.postMessage({id,text:t});else talk=0};
 try{vw=new Worker('voice/worker.js');vw.onerror=dead;vw.onmessage=e=>{const d=e.data;if(d.id!==req)return;if(d.error){console.warn(d.error);dead();return}
  clip={pcm:d.pcm,rate:d.rate,t:performance.now()};talk=clip.t+d.pcm.length/d.rate*1000;$('state').textContent='Simulated voice';natural()||play()}}catch(e){vw=null}
 $('sound').onclick=()=>{snd=!snd;$('sound').textContent=snd?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',snd);

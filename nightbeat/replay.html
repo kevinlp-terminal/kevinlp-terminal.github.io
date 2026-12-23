@@ -122,7 +122,12 @@ const stop=()=>{try{src&&src.stop()}catch(e){}src=null};
 const play=()=>{stop();if(!snd||!clip)return;const off=(performance.now()-clip.t)/1000;if(off>=clip.pcm.length/clip.rate)return;
  const b=ac.createBuffer(1,clip.pcm.length,clip.rate);b.copyToChannel(clip.pcm,0);src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0,Math.max(0,off))};
 const dead=()=>{vw=null;talk=0;$('state').textContent='Voice could not load'};
-const say=t=>{stop();clip=null;if(vw)vw.postMessage({id:++req,text:t})};
+// most lines are recorded in a natural voice (Kokoro, Apache 2.0); anything new falls back to the built-in engine
+const LINES=fetch('voice/lines.json').then(r=>r.ok?r.json():{}).catch(()=>({}));try{speechSynthesis.getVoices()}catch(e){}
+const say=async t=>{stop();clip=null;const id=++req,f=(await LINES)[t];if(id!==req)return;
+ if(f)try{const r=await fetch(f);if(!r.ok)throw Error(f);const b=await new OfflineAudioContext(1,1,22050).decodeAudioData(await r.arrayBuffer());if(id!==req)return;
+  clip={pcm:b.getChannelData(0),rate:b.sampleRate,t:performance.now()};talk=clip.t+b.duration*1000;$('state').textContent='Simulated voice';play();return}catch(e){if(id!==req)return}
+ if(vw)vw.postMessage({id,text:t});else talk=0};
 try{vw=new Worker('voice/worker.js');vw.onerror=dead;vw.onmessage=e=>{const d=e.data;if(d.id!==req)return;if(d.error){console.warn(d.error);dead();return}
  clip={pcm:d.pcm,rate:d.rate,t:performance.now()};talk=clip.t+d.pcm.length/d.rate*1000;$('state').textContent='Simulated, receiving';play()}}catch(e){vw=null}
 $('sound').onclick=()=>{snd=!snd;$('sound').textContent=snd?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',snd);
