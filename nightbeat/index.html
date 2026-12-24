@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Nightbeat NYC</title>
+<html lang="en"><head><meta charset="utf-8"><title>Nightbeat NYC</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#050506">
 <meta name="claude:search" content="A dark New York City scanner that moves across a precinct map from area to area and breaks in with official Notify NYC alerts. Pick a police precinct to see which serious crimes are reported there, at what hours, and whether they are up or down on a year ago. Also has a night replay of real 911 calls on a dark map. Also a crime map, precinct lookup or police scanner replay.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
@@ -13,13 +13,35 @@ button,select{font:600 16px Barlow,system-ui,sans-serif;min-height:44px;border:0
 :focus-visible{outline:3px solid var(--bone);outline-offset:2px}
 .wrap{max-width:1240px;margin:auto;padding:0 16px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#helpbtn{background:#f4c542;color:#050506;padding:0 16px}#helpbtn[aria-current=page]{background:var(--bone)}
+#help h2{font-size:clamp(38px,8vw,60px)}#help{padding-top:20px;padding-bottom:40px}#subway{padding-bottom:40px}
+.sos2{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:16px 0;max-width:560px}.sos2 a{display:flex;align-items:center;justify-content:center;min-height:68px;border-radius:12px;font:700 28px "Barlow Condensed",Impact,sans-serif;text-decoration:none}.call{background:#f4c542;color:#050506}.text{background:var(--land);color:var(--bone)}
+#help .lead{font-size:18px;max-width:58ch}#off{margin-top:32px;color:var(--soft);max-width:58ch}
+#which{display:grid;grid-template-columns:1.35fr 1fr .85fr;gap:6px;margin:18px 0;max-width:560px}#which button{padding:0 6px;min-height:50px;line-height:1.15}#which button[aria-pressed=true]{background:var(--bone);color:#050506}
+.steps{display:grid;gap:30px;max-width:640px}.steps[hidden]{display:none}.steps h3,#sgrid h3{font-size:28px;margin-bottom:6px}.steps p{font-size:18px;line-height:1.5;margin-top:8px}.steps b{color:var(--bone)}
+.blue{background:#0f2a4d;border-radius:12px;padding:18px}
+.steps dl{margin:14px 0 0;display:grid;gap:12px}.steps dt{font-weight:600;color:var(--bone);font-size:18px}.steps dd{margin:-9px 0 0;font-size:17px;line-height:1.45}
+.num{display:block;background:var(--land);border-radius:10px;padding:12px 16px;margin-top:10px;text-decoration:none;color:var(--soft)}.num b{display:block;font:700 26px "Barlow Condensed",Impact,sans-serif;color:var(--bone);font-variant-numeric:tabular-nums}
+#help>.note{margin-top:36px;max-width:70ch}
+#sgrid{display:grid;gap:44px;margin-top:36px}#sgrid>div{min-width:0}#subway label{display:block;font-weight:600;margin-bottom:8px}#sq{width:100%;min-height:52px;border-radius:10px;border:1px solid #3a3936;background:var(--panel);color:var(--ink);font:400 18px Barlow,system-ui,sans-serif;padding:0 14px}
+#sres{list-style:none;margin:0;padding:0}#sres button{width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid #2a2a2f;padding:12px 2px;font-weight:600;color:var(--bone)}#sres span{color:var(--soft);font-weight:400}#sres p{padding:12px 2px;color:var(--soft)}
+#sone{margin-top:26px}#smap{position:relative;height:min(50svh,560px);background:#050506;overflow:hidden}#sc{display:block;width:100%;height:100%;touch-action:pan-y;cursor:pointer}#smap::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#050506f2,#05050699 24%,#05050600 46%,#05050600 82%,#050506b3)}
+#shead{position:absolute;z-index:1;top:14px;left:max(16px,calc((100vw - 1208px)/2));right:16px;pointer-events:none}#sname{font-size:clamp(32px,7.6vw,52px);max-width:16ch;margin:2px 0 4px}#swhen,#strains{font-weight:600}#strains{color:var(--ink)}#sall{position:absolute;z-index:1;right:12px;bottom:12px}
+#snum{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:8px 32px;margin:18px 0 6px}#snum div{display:flex;flex-direction:column}#snum dd{margin:0;font:700 56px/.95 "Barlow Condensed",Impact,sans-serif;color:var(--bone);font-variant-numeric:tabular-nums}#snum dt{color:var(--soft)}#speak{min-height:1.5em}
+#sctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#sctl .main{margin:0;min-height:44px}#splay{min-width:86px}
+#strend{font-size:18px;line-height:1.45}#stab{width:100%;border-collapse:collapse;margin:14px 0;font-variant-numeric:tabular-nums}#stab td{padding:10px 0;border-bottom:1px solid #2a2a2f}#stab td+td{text-align:right;font-weight:600;color:var(--bone)}
+#subway h4{margin:24px 0 10px;font-size:18px}#shours div{display:grid;grid-template-columns:92px 1fr 34px;gap:10px;align-items:center;margin:8px 0;font-variant-numeric:tabular-nums}#shours i{height:16px;border-radius:2px;background:#5a5853}#shours b{text-align:right;font-weight:400}#shours .top i{background:var(--bone)}#shours .top{font-weight:600;color:var(--bone)}
+#smon{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;height:190px;margin-top:14px}#smon div{display:grid;grid-template-columns:3fr 2fr;gap:2px;align-items:end;grid-template-rows:18px 1fr 20px}#smon b{font-weight:600;font-size:13px;grid-column:1/-1;align-self:end}#smon i{background:var(--bone);border-radius:2px 2px 0 0}#smon i.was,.key .was{background:#5a5853}#smon span{grid-column:1/-1;color:var(--soft);font-size:14px}
+.key{display:flex;align-items:center;gap:8px;color:var(--soft);margin-top:8px}.key i{width:14px;height:14px;border-radius:2px;background:var(--bone)}.key .was{margin-left:12px}
+@media(min-width:900px){#sgrid{grid-template-columns:1fr 1fr;gap:64px}}
+@media(max-width:899px){#top{display:grid!important;grid-template-columns:1fr auto;gap:10px;align-items:center}#top nav{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(5,auto)}#top nav button{padding:0 4px;font-size:15px}}
 </style></head><body>
 <style>
 #top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding-block:12px}
 #top h1{font-size:28px}nav{display:flex;gap:6px}nav button{padding:0 12px}nav button[aria-current=page]{background:var(--bone);color:#050506}
 #sos{background:#17171b;font-size:15px}#sos p{padding-block:8px}
 </style>
-<header class="wrap" id="top"><h1>Nightbeat NYC</h1><nav aria-label="Sections"><button data-v="area">My area</button><button data-v="live">Scanner</button><button data-v="alerts">Alerts</button><button data-v="replay">Replay</button></nav></header>
+<header class="wrap" id="top"><h1>Nightbeat NYC</h1><nav aria-label="Sections"><button data-v="area">My area</button><button data-v="subway">Subway</button><button data-v="live">Scanner</button><button data-v="alerts">Alerts</button><button data-v="replay">Replay</button></nav><button id="helpbtn" data-v="help">Get help</button></header>
 <div id="sos"><p class="wrap">In an emergency, call <strong>911</strong>. Nightbeat is independent, <span id="more">isn't an emergency service and isn't run by the NYPD or the city.</span><span id="less">not an emergency service.</span></p></div>
 <style>
 #area{display:grid;gap:24px;padding-block:20px 48px}
@@ -68,6 +90,44 @@ button,select{font:600 16px Barlow,system-ui,sans-serif;min-height:44px;border:0
 #alerts{padding-block:24px 48px;max-width:860px}#alerts h2{font-size:clamp(34px,6vw,48px)}#fresh{margin:8px 0 16px;color:var(--soft)}
 #filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}#list{list-style:none;padding:0;margin:0}#list li{padding:18px 0;border-top:1px solid #2a2a2f}#list h3{font-size:25px}#list time{color:var(--soft);font-size:15px}#list p{margin-top:6px;overflow-wrap:anywhere}
 </style>
+<section id="help" class="wrap" data-view hidden>
+<h2>Get help now</h2>
+<div class="sos2"><a class="call" href="tel:911">Call 911</a><a class="text" href="sms:911">Text 911</a></div>
+<p class="lead">Call if you can. There are interpreters for most languages. Can't talk safely? Text in English or Spanish: where you are, which borough, what's happening. No photos.</p>
+<div id="which" role="group" aria-label="What's happening"><button data-h="me" aria-pressed="true">Happening to me</button><button data-h="see" aria-pressed="false">I can see it</button><button data-h="after" aria-pressed="false">It's over</button></div>
+<div id="h-me" class="steps">
+<div class="blue"><h3>In a station</h3><p>Find the <b>Help Point</b>, the unit with the blue light. Press the <b>red button on top</b> to reach emergency staff. The green button is for information. Every subway station has them.</p></div>
+<div><h3>On a train</h3><p><b>Move to another car</b> if there's an immediate threat. Some cars have an intercom near each end: press the red button to reach staff.</p><p>No intercom? At the next station, wave or call to the conductor while the doors are open. They ride in the <b>middle of the train</b>.</p></div>
+<div><h3>Don't leave the train between stations</h3><p>The tracks can be electrified and other trains may be moving. Pull the emergency brake only if the train moving is what's putting someone in danger, because it leaves you stuck between stations.</p></div>
+</div>
+<div id="h-see" class="steps" hidden>
+<div><h3>If anyone's being hurt or in danger</h3><p>Call 911 or press the red button on a Help Point. Your own safety comes first, and you don't have to step in physically.</p></div>
+<div><h3>If it's harassment</h3><p>Pick whichever feels safe. When there's no immediate danger, ask the person what they want before calling police.</p>
+<dl><dt>Distract</dt><dd>Ignore the harasser and talk to the person being targeted. Ask the time or for directions.</dd><dt>Get someone</dt><dd>Ask the person next to you, or staff, to help. Say exactly what you need them to do.</dd><dt>Record</dt><dd>Only if someone's already helping. Give it to the person targeted, and never post it without their OK.</dd><dt>Check in after</dt><dd>"I saw that. Are you OK? Can I wait with you?"</dd><dt>Speak up</dt><dd>"Leave them alone." Only if you're both safe and it's unlikely to make things worse. Don't argue.</dd></dl></div>
+</div>
+<div id="h-after" class="steps" hidden>
+<div><h3>Talk to someone, any hour</h3><p>Safe Horizon supports people after any crime. It's free and confidential, with interpreters.</p><a class="num" href="tel:18006214673"><b>1-800-621-4673</b><span>Safe Horizon, 24 hours</span></a><a class="num" href="tel:988"><b>988</b><span>Call or text, mental health support, 24 hours</span></a></div>
+<div><h3>Report it</h3><p>Still in danger or need an ambulance? Call 911. Otherwise contact your local precinct. <b>Your immigration status doesn't stop you</b> from reporting a crime or getting help.</p><a class="num" href="tel:18005778477"><b>1-800-577-8477</b><span>Crime Stoppers, for anonymous tips</span></a></div>
+<div><h3>If you were targeted for who you are</h3><p>Tell the officer you think it was a hate crime, and why. The state also takes reports of threats, harassment and discrimination.</p><a class="num" href="tel:18446624283"><b>1-844-662-4283</b><span>New York State hate and bias hotline, Mon to Fri, 9 to 5</span></a><p><a href="https://www.nyc.gov/site/nypd/services/law-enforcement/hate-crimes.page">NYPD hate crime guides in 13 languages</a>, including Chinese and Spanish.</p></div>
+<div><h3>Get someone on your side</h3><p>There are victim advocates at precincts across the city. They can help with safety plans, forms, landlords and employers. You don't need a police report.</p><p><a href="https://www.nyc.gov/site/nypd/services/victim-services/cvap.page">Find a victim advocate</a></p></div>
+<div><h3>Get costs back</h3><p>The state can cover medical and counseling bills, lost earnings and funeral costs that nothing else pays for. Not everyone qualifies. You don't need a Social Security number to be eligible.</p><a class="num" href="tel:18002478035"><b>1-800-247-8035</b><span>Office of Victim Services, Mon to Fri, 8 to 5</span></a><p><a href="https://ovs.ny.gov/victim-compensation">What's covered and how to apply</a></p></div>
+<div><h3>Free immigration legal help</h3><a class="num" href="tel:18003540365"><b>1-800-354-0365</b><span>ActionNYC, whatever your status</span></a></div>
+</div>
+<p id="off" hidden>This page is saved on your phone, so it opens without a signal. Calls still need one. If you have none in a station, use a Help Point.</p>
+<p class="note">Checked on December 24, 2026 against the <a href="https://www.mta.info/safety-and-security/emergency-preparedness">MTA</a>, <a href="https://portal.311.nyc.gov/article/?kanumber=KA-02674">NYC 311</a>, <a href="https://www.nyc.gov/site/stophate/resources/victim-support.page">the city's victim support page</a>, <a href="https://www.safehorizon.org/hotline">Safe Horizon</a>, <a href="https://www.ny.gov/programs/hate-crimes-task-force">New York State</a> and <a href="https://righttobe.org/guides/bystander-intervention-training">Right To Be</a>. Nightbeat isn't connected to any of them.</p>
+</section>
+<section id="subway" data-view hidden>
+<div id="smap"><canvas id="sc" role="img" aria-label="Map of the subway, moving from station to station"></canvas>
+<div id="shead"><p id="swhen"></p><h2 id="sname">Subway</h2><p id="strains"></p></div><button id="sall">Whole city</button></div>
+<div class="wrap" id="spanel">
+<dl id="snum"><div><dd>0</dd><dt>assaults</dt></div><div><dd>0</dd><dt>robberies</dt></div><div><dd>0</dd><dt>major thefts</dt></div></dl><p id="speak"></p>
+<div id="sctl"><button id="splay">Pause</button><button id="snext">Next station</button><button class="main" id="shelp">What to do if something happens</button></div>
+<div id="sgrid"><div>
+<label for="sq">Find your station</label><input id="sq" type="search" autocomplete="off" placeholder="Try 125 or Astoria"><ul id="sres"></ul>
+<div id="sone" hidden><h3 id="dname"></h3><p id="dsub"></p><table id="stab"><tbody></tbody></table><h4>When it happens</h4><div id="shours"></div></div>
+<p class="note">These are crimes reported to police at each station. Few reports doesn't mean a station is safe, and busy stations have more because more people pass through. The map visits stations at random and never ranks them.</p>
+</div><div id="scity"><h3>Is it getting better?</h3><p id="strend"></p><h4>Assaults reported on the subway, by month</h4><div id="smon" role="img"></div><p class="key"><i></i><span id="ky"></span><i class="was"></i><span id="kw"></span></p><p class="note" id="snote"></p></div></div>
+</div></section>
 <section id="alerts" class="wrap" data-view hidden><h2>Official city alerts</h2><p id="fresh" role="status"></p><div id="filters"><select id="where" aria-label="Borough"><option value="">All boroughs</option><option value="MN">Manhattan</option><option value="BX">Bronx</option><option value="BK">Brooklyn</option><option value="QN">Queens</option><option value="SI">Staten Island</option></select><select id="lang" aria-label="Language"></select></div><ul id="list"></ul><p class="note">These messages come from <a href="https://a858-nycnotify.nyc.gov/notifynyc/">Notify NYC</a>, the city's official alert service. They can reach this page late, so sign up there to get them directly.</p></section>
 <style>.frame iframe{display:block;width:100%;height:calc(100vh - 168px);height:calc(100dvh - 168px);min-height:620px;border:0;background:#050506}@media(min-width:900px){.frame iframe{height:calc(100vh - 108px);height:calc(100dvh - 108px)}}</style>
 <section id="replay" class="frame" data-view hidden></section>
@@ -124,7 +184,7 @@ $('share').onclick=async()=>{const p=cur,w=WK[p],c=document.createElement('canva
  R.forEach((t,k)=>T(t,72,560-(R.length-1-k)*z,`700 ${z}px ${H}`));T('Week of '+dates(w)+', '+w.end.slice(0,4),72,622,'400 38px '+S,'#a3a09a');
  const n=String(sum(w.week));T(n,72,840,'700 210px '+H);const nx=72+g.measureText(n).width+36;T(n==='1'?'serious crime':'serious crimes',nx,772,'600 46px '+S);T('reported that week',nx,830,'600 46px '+S);
  KIND.forEach((k,i)=>{const y=925+i*56;T(k,72,y,'400 40px '+S,'#dedbd4');T(w.week[i],1008,y,'600 40px '+S,'#ece8df','right');g.fillStyle='#2a2a2f';g.fillRect(72,y+16,936,2)});
- T(line(sum(w.month),sum(w.before)),72,1222,'600 34px '+S);T('Early NYPD counts, may change. Murder and sexual offenses not included.',72,1274,'400 27px '+S,'#a3a09a');T('kevinlp-terminal.github.io/nightbeat',72,1312,'400 27px '+S,'#a3a09a');
+ let q=34;const Y=line(sum(w.month),sum(w.before));do g.font=`600 ${q}px ${S}`;while(g.measureText(Y).width>936&&--q>22);T(Y,72,1222,`600 ${q}px ${S}`);T('Early NYPD counts, may change. Murder and sexual offenses not included.',72,1274,'400 27px '+S,'#a3a09a');T('kevinlp-terminal.github.io/nightbeat',72,1312,'400 27px '+S,'#a3a09a');
  blob=await new Promise(q=>c.toBlob(q,'image/png'));$('pic').src=c.toDataURL('image/png');$('pic').alt=`${NAMES[p]}, week of ${dates(w)}: ${n} serious crimes reported. ${line(sum(w.month),sum(w.before))}`;$('save').href=$('pic').src;$('save').download=`nightbeat-${p}-${w.end}.png`;
  $('send').hidden=!navigator.share;$('card').showModal()};
 $('send').onclick=async()=>{const d={title:'Nightbeat NYC',text:NAMES[cur]+', week of '+dates(WK[cur]),url:PAGE+'#precinct-'+cur},f=new File([blob],$('save').download,{type:'image/png'});if(navigator.canShare?.({files:[f]}))d.files=[f];try{await navigator.share(d)}catch(e){}};
@@ -149,11 +209,60 @@ const alerts=()=>{const w=$('where').value,l=$('lang').value||'English',now=Date
  const L=A.items.filter(x=>x.lang===l&&(!w||!x.boros.length||x.boros.includes(w)));
  $('list').replaceChildren(...L.map(x=>{const li=el('li'),t=el('time','',new Date(x.time).toLocaleString('en-US',{timeZone:'America/New_York',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' in New York');li.dir='auto';li.append(el('h3','',x.title),t,el('p','',x.text));return li}));
  if(A.updated&&!L.length)$('list').append(el('li','','No alerts match this choice.'))};
-const view=()=>{const h=location.hash.slice(1),m=h.match(/^precinct-(\d+)$/),v=m?'area':['live','alerts','replay'].includes(h)?h:'area',big=v==='live'||v==='replay';$('more').hidden=big;$('less').hidden=!big;if(m)show(+m[1]);
+// subway: the map glides between stations in random order. It never ranks them
+let ST=null,stBusy=0,sOn=true,sCur=null,sWide=false,sQ=[],sT=0,sRaf=0,sFrom=null,sTo=null,sGo=0,sCam=[430,400,1];
+const STK=['Serious assault','Other assault','Robbery','Major theft'],sub=()=>!$('subway').hidden;
+const words=s=>s.toLowerCase().replace(/(\d+)(st|nd|rd|th)\b/g,'$1').replace(/[^a-z0-9]+/g,' ').replace(/\b(st|ave?|blvd|pkwy|sq|rd|hts)\b/g,m=>({st:'street',av:'avenue',ave:'avenue',blvd:'boulevard',pkwy:'parkway',sq:'square',rd:'road',hts:'heights'}[m])).trim();
+const stations=()=>{if(ST){if(!sCur)sNext();sDraw();return}if(stBusy)return;stBusy=1;Promise.all([get('data/stations.json'),SH.length?SH:get('data/precincts.json')]).then(([d,sh])=>{ST=d;ST.land=sh.map(q=>new Path2D(q[3]));ST.ln=d.lines.map(l=>[l[0].replace(' Peak','').replace('SIR','SI'),new Path2D(l[1])]);
+ const y=+d.last.slice(0,4),m=+d.last.slice(5,7),mon=k=>new Date(Date.UTC(y,k-1,1)).toLocaleString('en-US',{timeZone:'UTC',month:'long'}),N=d.months[y],O=d.months[y-1],as=v=>v?v[0]+v[1]:0,t=(M,f)=>{let s=0;for(let k=1;k<=m;k++)s+=f(M[k]||[0,0,0,0]);return s};
+ d.span='January to '+mon(m)+' '+y;const a=t(N,as),b=t(O,as),c=t(N,v=>v[2]),e=t(O,v=>v[2]),w=(p,q)=>{const z=trend(p,q);return z>0?`up from ${fmt(q)}`:z<0?`down from ${fmt(q)}`:`about the same as ${fmt(q)}`};
+ $('strend').textContent=`From ${d.span}, ${fmt(a)} assaults were reported on the subway, ${w(a,b)} in the same months of ${y-1}. There were ${fmt(c)} robberies, ${w(c,e)}.`;
+ const top=Math.max(...[N,O].flatMap(M=>Object.values(M).map(as)));$('smon').replaceChildren();
+ for(let k=1;k<=12;k++){const g=el('div'),p=as(N[k]),q=as(O[k]),i=el('i'),j=el('i','was'),f=el('b','',k<=m?p:'');i.style.height=p/top*100+'%';j.style.height=q/top*100+'%';g.append(f,i,j,el('span','',mon(k)[0]));$('smon').append(g)}
+ $('smon').setAttribute('aria-label',`Assaults by month. ${y}: `+Array.from({length:m},(_,k)=>mon(k+1)+' '+as(N[k+1])).join(', ')+`. ${y-1}: `+Array.from({length:12},(_,k)=>mon(k+1)+' '+as(O[k+1])).join(', '));
+ $('ky').textContent=y;$('kw').textContent=y-1;$('snote').innerHTML=`The latest data stops in ${mon(m)}, so it can't yet show what this winter's extra police have done. It includes serious and lesser assaults. Major theft is mostly property worth over $1,000. Smaller thefts aren't shown, because the way they're recorded seems to have changed. Sexual offenses aren't shown. Sources: NYPD complaint data, <a href="https://data.cityofnewyork.us/d/5uac-w243">this year</a> and <a href="https://data.cityofnewyork.us/d/qgea-i56i">earlier years</a>, and <a href="https://data.ny.gov/d/39hk-dx4f">MTA stations</a>.`;
+ let s=null;try{s=+localStorage.getItem('nbStop')}catch(e){}const f=s&&d.stops.find(q=>q[0]===s);if(still)sOn=false;$('splay').textContent=sOn?'Pause':'Play';if(f)sQ.push(f);sNext()}).catch(()=>{stBusy=0;$('strend').textContent='The subway figures did not load. Check your connection and refresh the page.'})};
+const sNext=()=>{if(!ST)return;if(!sQ.length){sQ=[...ST.stops];for(let k=sQ.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[sQ[k],sQ[j]]=[sQ[j],sQ[k]]}}sStop(sQ.pop())};
+const sSize=()=>{const c=$('sc'),d=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}return[w,h,d]};
+const sAim=()=>{const[w,h]=sSize(),wide=sWide||!sCur,z=wide?Math.min(w/760,h/760):Math.max(3.4,w/190);sFrom=[...sCam];sTo=wide?[430,395,z]:[sCur[4],sCur[5],z];sGo=performance.now();sDraw()};
+const sStop=q=>{sCur=q;const k=q[6],T=sum(k),mx=Math.max(...q[7]);$('sname').textContent=q[1];$('swhen').textContent=ST.span;$('strains').textContent=(q[2]==='the Bronx'?'Bronx':q[2])+(q[3]==='SIR'?', Staten Island Railway':', '+q[3].split(' ').join(' ')+(q[3].includes(' ')?' trains':' train'));
+ [k[0]+k[1],k[2],k[3]].forEach((v,i)=>{const d=$('snum').children[i];d.firstChild.textContent=v;d.lastChild.textContent=[['assault','robbery','major theft'],['assaults','robberies','major thefts']][+(v!==1)][i]});
+ const pk=q[7].indexOf(mx);$('speak').textContent=!T?'None of these were reported here.':T<20||q[7].filter(v=>v===mx).length>1?'Too few reports to show a time pattern.':`Most often reported ${HRS[pk].replace('\u2013',' to ')}.`;
+ sWide=false;$('sall').textContent='Whole city';sT=performance.now()+(still?0:1500)+4200;sAim()};
+const sEase=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
+const sDraw=()=>{cancelAnimationFrame(sRaf);sRaf=requestAnimationFrame(sTick)};
+const sTick=now=>{if(!ST||!sub()||document.hidden)return;const[w,h,d]=sSize(),g=$('sc').getContext('2d');let mv=false;
+ if(sTo){const far=Math.hypot(sTo[0]-sFrom[0],sTo[1]-sFrom[1]),ms=still?0:1500,t=ms?Math.min(1,(now-sGo)/ms):1,e=sEase(t),dip=Math.sin(Math.PI*t)*Math.min(.55,far/500);for(const k of[0,1])sCam[k]=sFrom[k]+(sTo[k]-sFrom[k])*e;sCam[2]=Math.exp(Math.log(sFrom[2])+(Math.log(sTo[2])-Math.log(sFrom[2]))*e)*(1-dip);mv=t<1;if(!mv)sTo=null}
+ const z=sCam[2],cy=sWide||!sCur?.56:.6;g.setTransform(d,0,0,d,0,0);g.fillStyle='#050506';g.fillRect(0,0,w,h);
+ g.setTransform(d*z,0,0,d*z,d*(w/2-sCam[0]*z),d*(h*cy-sCam[1]*z));g.fillStyle='#121215';g.strokeStyle='#050506';g.lineWidth=.6;for(const p of ST.land){g.fill(p);g.stroke(p)}
+ const R=sCur?sCur[3].split(' ').map(x=>x==='SIR'?'SI':x):[];g.lineJoin='round';g.lineCap='round';g.strokeStyle='#56545c';g.lineWidth=1.5/z**.6;for(const[n,p]of ST.ln)g.stroke(p);
+ if(sCur){g.strokeStyle='#d8d3c8';g.lineWidth=2.2/z**.6;for(const[n,p]of ST.ln)if(R.includes(n))g.stroke(p)}
+ g.fillStyle='#a09c93';const r=(z<2?1.5:3)/z;g.beginPath();for(const q of ST.stops){g.moveTo(q[4]+r,q[5]);g.arc(q[4],q[5],r,0,7)}g.fill();
+ if(sCur){const p=still?.5:(now%1800)/1800;g.strokeStyle=`rgba(244,197,66,${1-p})`;g.lineWidth=2/z;g.beginPath();g.arc(sCur[4],sCur[5],(7+p*26)/z,0,7);g.stroke();g.fillStyle='#f4c542';g.beginPath();g.arc(sCur[4],sCur[5],6/z,0,7);g.fill()}
+ if(sOn&&!mv&&now>sT&&!sWide&&scrollY<innerHeight*.8)sNext();if(!still||mv)sRaf=requestAnimationFrame(sTick)};
+const sPlay=on=>{sOn=on;$('splay').textContent=on?'Pause':'Play';if(on)sT=performance.now()+800;sDraw()};
+$('splay').onclick=()=>sPlay(!sOn);$('snext').onclick=()=>{sNext()};
+$('sall').onclick=()=>{sWide=!sWide;$('sall').textContent=sWide?'Back to station':'Whole city';sT=performance.now()+5000;sAim()};
+$('sc').onclick=e=>{if(!ST)return;const b=$('sc').getBoundingClientRect(),z=sCam[2],x=(e.clientX-b.left-b.width/2)/z+sCam[0],y=(e.clientY-b.top-b.height*(sWide||!sCur?.56:.6))/z+sCam[1];let m=1e9,f=null;for(const q of ST.stops){const v=Math.hypot(q[4]-x,q[5]-y);if(v<m){m=v;f=q}}if(m*z<34)station(f)};
+new ResizeObserver(()=>{if(ST&&sub())sAim()}).observe($('smap'));document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ST&&sub()){sT=performance.now()+2500;sDraw()}});
+// a station the visitor picked: hold there and show the detail
+const station=q=>{const k=q[6],hr=q[7],T=sum(k),mx=Math.max(...hr);sPlay(false);sStop(q);$('sres').replaceChildren();$('sq').value='';$('sone').hidden=false;$('dname').textContent=q[1];$('dsub').textContent=$('strains').textContent+'. '+ST.span+'.';
+ $('stab').tBodies[0].replaceChildren(...STK.map((x,i)=>{const t=el('tr');t.append(el('td','',x),el('td','',k[i]));return t}));
+ $('shours').replaceChildren(...(T<20?[el('p','','There are too few reports to show a pattern by time of day.')]:hr.map((v,i)=>{const g=el('div',v===mx?'top':''),e=el('i');e.style.width=v/mx*100+'%';g.append(el('span','',HRS[i]),e,el('b','',v));return g})));
+ try{localStorage.setItem('nbStop',q[0])}catch(e){}};
+$('sq').oninput=()=>{if(!ST)return;const w=words($('sq').value).split(' ').filter(Boolean);if(!w.length){$('sres').replaceChildren();return}
+ const L=ST.stops.filter(q=>{const t=' '+words(q[1]+' '+q[2]);return w.every(x=>t.includes(' '+x))}).slice(0,8);
+ $('sres').replaceChildren(...(L.length?L.map(q=>{const l=el('li'),b=el('button');b.append(q[1]+' ',el('span','',(q[2]==='the Bronx'?'Bronx':q[2])+', '+q[3]));b.onclick=()=>{station(q);scrollTo({top:0,behavior:still?'auto':'smooth'})};l.append(b);return l}):[el('p','','No station matches that. Try part of the name.')]))};
+$('shelp').onclick=()=>{location.hash='help'};
+for(const b of document.querySelectorAll('[data-h]'))b.onclick=()=>{for(const o of document.querySelectorAll('[data-h]')){const on=o===b;o.setAttribute('aria-pressed',on);$('h-'+o.dataset.h).hidden=!on}};
+// the public site keeps a copy so Help opens with no signal
+if('serviceWorker'in navigator&&/(github\.io|localhost)$/.test(location.hostname))navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('off').hidden=false}).catch(()=>{});
+let last='';
+const view=()=>{const h=location.hash.slice(1),m=h.match(/^precinct-(\d+)$/),v=m?'area':['live','alerts','replay','subway','help'].includes(h)?h:'area',big=v==='live'||v==='replay';$('more').hidden=big;$('less').hidden=!big;if(m)show(+m[1]);
  for(const s of document.querySelectorAll('[data-view]'))s.hidden=s.id!==v;
- for(const b of document.querySelectorAll('nav button'))b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
- if(v!=='area')halt();for(const f of document.querySelectorAll('.frame'))if(f.id!==v)f.replaceChildren();else if(!f.firstChild){const e=el('iframe');e.src=v+'.html';e.title=v==='live'?'Live city scanner':'Replay of real 911 calls';e.allow='autoplay';f.append(e)}};
-for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{location.hash=b.dataset.v==='area'?'precinct-'+cur:b.dataset.v};
+ for(const b of document.querySelectorAll('[data-v]'))b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+ if(v!=='area')halt();$('sos').hidden=v==='help';if(v==='subway'){$('more').hidden=true;$('less').hidden=false}if(v==='subway')stations();if(v!==last){if(last)scrollTo(0,0);last=v}for(const f of document.querySelectorAll('.frame'))if(f.id!==v)f.replaceChildren();else if(!f.firstChild){const e=el('iframe');e.src=v+'.html';e.title=v==='live'?'Live city scanner':'Replay of real 911 calls';e.allow='autoplay';f.append(e)}};
+for(const b of document.querySelectorAll('[data-v]'))b.onclick=()=>{location.hash=b.dataset.v==='area'?'precinct-'+cur:b.dataset.v};
 addEventListener('hashchange',view);$('pct').onchange=e=>show(+e.target.value,true);$('where').onchange=$('lang').onchange=alerts;
 const get=f=>fetch(f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(f);return r.json()});
 view();
