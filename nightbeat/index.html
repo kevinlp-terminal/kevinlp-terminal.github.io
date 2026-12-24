@@ -19,7 +19,7 @@ button,select{font:600 16px Barlow,system-ui,sans-serif;min-height:44px;border:0
 #top h1{font-size:28px}nav{display:flex;gap:6px}nav button{padding:0 12px}nav button[aria-current=page]{background:var(--bone);color:#050506}
 #sos{background:#17171b;font-size:15px}#sos p{padding-block:8px}
 </style>
-<header class="wrap" id="top"><h1>Nightbeat NYC</h1><nav aria-label="Sections"><button data-v="live">Live</button><button data-v="area">Your area</button><button data-v="alerts">Alerts</button><button data-v="replay">Replay</button></nav></header>
+<header class="wrap" id="top"><h1>Nightbeat NYC</h1><nav aria-label="Sections"><button data-v="area">My area</button><button data-v="live">Scanner</button><button data-v="alerts">Alerts</button><button data-v="replay">Replay</button></nav></header>
 <div id="sos"><p class="wrap">In an emergency, call <strong>911</strong>. Nightbeat is independent, <span id="more">isn't an emergency service and isn't run by the NYPD or the city.</span><span id="less">not an emergency service.</span></p></div>
 <style>
 #area{display:grid;gap:24px;padding-block:20px 48px}
@@ -34,16 +34,35 @@ button,select{font:600 16px Barlow,system-ui,sans-serif;min-height:44px;border:0
 .note{color:var(--soft);font-size:15px;max-width:65ch;margin-top:12px}.note+.note{margin-top:8px}
 @media(min-width:900px){#area{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start;gap:40px}#left{position:sticky;top:16px;display:grid;gap:16px}#map{height:560px}.two{grid-template-columns:1fr 1fr}}
 #left{display:grid;gap:16px}
+#right{display:grid;gap:36px}#name{font-size:clamp(38px,8vw,60px)}#wk{color:var(--soft);margin-top:6px}
+.hero{display:flex;align-items:center;gap:16px}.hero b{font:700 104px/.85 "Barlow Condensed",Impact,sans-serif;color:var(--bone);font-variant-numeric:tabular-nums}.hero p{font-size:20px;line-height:1.25;max-width:14ch}
+#trend{font-size:20px;margin:18px 0;max-width:44ch}
+#tab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#tab th,#tab td{padding:9px 0 9px 10px;text-align:right;border-bottom:1px solid #2a2a2f;font-weight:400}#tab th:first-child,#tab td:first-child{text-align:left;padding-left:0}#tab thead th{color:var(--soft);font-size:15px}#tab td:nth-child(2){font-weight:600;color:var(--bone)}#tab td:nth-child(4){color:var(--soft)}
+#shots{margin-top:12px}.main{background:var(--bone);color:#050506;margin-top:18px;min-height:50px;padding:0 22px}
+#right h3{font-size:28px}#rsub{color:var(--soft);margin-top:4px}#bars{display:block;width:100%;height:56px;margin:10px 0}
+#calls,#nalerts{list-style:none;margin:0;padding:0}#calls button{width:100%;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:none;border-radius:0;border-top:1px solid #2a2a2f;padding:12px 0;font-weight:400}
+#calls b,#nalerts b{display:block;font-weight:600;color:var(--bone)}#calls span,#nalerts span{color:var(--soft);font-size:15px}#calls svg{width:34px;height:34px}#nalerts li{border-top:1px solid #2a2a2f;padding:12px 0}#nalerts{margin-top:10px}#near button{margin-top:4px}
+#long h2{font-size:34px;margin-bottom:10px}#long #sum{font-size:18px;margin:0}
+#card{background:#101013;color:var(--ink);border:1px solid #3a3936;border-radius:14px;padding:16px;width:min(420px,calc(100% - 24px))}#card::backdrop{background:#000c}#card img{display:block;width:100%;border-radius:8px}#card div{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#card a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--land);color:var(--ink);font-weight:600;font-size:16px;text-decoration:none}#card .main{margin:0;min-height:44px}
+@media(max-width:899px){#left,#right{display:contents}#pick{order:1}#head{order:2}#week{order:3}#radio{order:4}#near{order:5}#map{order:6}#long{order:7}#area{gap:30px;padding-top:16px}#head{margin-top:-12px}#week{margin-top:-12px}}
 </style>
+<dialog id="card" aria-label="Picture to share"><img id="pic" alt=""><div><button class="main" id="send">Share</button><a id="save" download="nightbeat.png">Save picture</a><button id="shut">Close</button></div></dialog>
 <main>
 <section id="live" class="frame" data-view></section>
 <section id="area" class="wrap" data-view hidden>
 <div id="left"><div id="pick"><label for="pct">Choose your neighborhood</label><select id="pct"></select></div><div id="map" role="img" aria-label="Map of police precincts. The list above selects the same areas."><svg id="svg" viewBox="0 0 820 810"></svg></div></div>
-<div><h2 id="name">Loading</h2><p id="sum" role="status"></p>
+<div id="right">
+<div id="head"><h2 id="name">Loading</h2><p id="wk"></p></div>
+<div id="week" hidden><div class="hero"><b id="num"></b><p id="numt"></p></div><p id="trend"></p>
+<table id="tab"><thead><tr><th scope="col">Reported</th><th scope="col">Week</th><th scope="col">4 weeks</th><th scope="col">Year ago</th></tr></thead><tbody></tbody></table><p id="shots"></p>
+<button id="share" class="main">Share this week</button><p class="note">Early NYPD counts, which can change. Murder and sexual offenses aren't included. The last column is the same four weeks a year earlier.</p></div>
+<section id="radio"><h3>Police radio</h3><p id="rsub"></p><canvas id="bars" aria-hidden="true"></canvas><ul id="calls"></ul></section>
+<section id="near"><h3>Official alerts</h3><ul id="nalerts"></ul><button id="allal">See all alerts</button></section>
+<section id="long"><h2>The longer view</h2><p id="sum" role="status"></p>
 <div class="two"><div><h3>What gets reported</h3><div id="kinds"></div><p class="note" id="key"></p></div><div><h3>When it happens</h3><div id="hours"></div><p class="note" id="peak"></p></div></div>
 <p class="note" id="split" hidden></p>
 <p class="note">These are crimes reported to police, not everything that happens. Busy areas full of workers and visitors see more reports, so a bigger number doesn't mean you're more likely to be a victim there. Murder and sexual offenses aren't shown.</p>
-<p class="note">Source: NYPD complaint data, <a href="https://data.cityofnewyork.us/d/5uac-w243">this year</a> and <a href="https://data.cityofnewyork.us/d/qgea-i56i">earlier years</a>. The city updates it about every three months. Nightbeat doesn't collect your location or ask you to sign in.</p></div>
+<p class="note">Source: NYPD complaint data, <a href="https://data.cityofnewyork.us/d/5uac-w243">this year</a> and <a href="https://data.cityofnewyork.us/d/qgea-i56i">earlier years</a>. The city updates it about every three months. Nightbeat doesn't collect your location or ask you to sign in.</p></section></div>
 </section>
 <style>
 #alerts{padding-block:24px 48px;max-width:860px}#alerts h2{font-size:clamp(34px,6vw,48px)}#fresh{margin:8px 0 16px;color:var(--soft)}
@@ -62,16 +81,58 @@ const KIND=['Robbery','Serious assault','Burglary','Major theft','Car theft'],HR
 const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'),boro=n=>B.find(b=>n<=b[1])[0],sum=a=>a.reduce((x,y)=>x+y,0),fmt=n=>n.toLocaleString('en-US');
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const day=(s,o)=>new Date(s+'T12:00').toLocaleDateString('en-US',o);
-let D=null,cur=+(localStorageGet('nbPct'))||90;
+let D=null,cur=+(localStorageGet('nbPct'))||108;
 function localStorageGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 // Two counts differ clearly only when the gap is bigger than ordinary chance: about two standard deviations of a Poisson count
 const trend=(a,b)=>{const g=a-b;return Math.abs(g)<=2*Math.sqrt(a+b)?0:Math.sign(g)};
 const pc=(a,b)=>Math.round(Math.abs(a-b)/b*100)+'%';
-const show=(p,push)=>{if(!D||!D.rows[p])return;cur=p;$('pct').value=p;try{localStorage.setItem('nbPct',p)}catch(e){}
+// front page: this neighborhood's latest week, its radio calls and its alerts
+let WK={},CALLS=[],SH=[],au=null,ax=null,an=null,playing=null;
+const BC={Manhattan:'MN',Bronx:'BX',Brooklyn:'BK',Queens:'QN','Staten Island':'SI'},still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const dates=w=>day(w.start,{month:'short',day:'numeric'})+' to '+day(w.end,w.start.slice(0,7)===w.end.slice(0,7)?{day:'numeric'}:{month:'short',day:'numeric'});
+const line=(a,b)=>{const t=trend(a,b);return`Over the last four weeks: ${fmt(a)}, `+(t?`${t<0?'down':'up'} from ${fmt(b)} a year ago.`:`about the same as a year ago (${fmt(b)}).`)};
+const home=p=>{const w=WK[p];halt();$('name').textContent=NAMES[p]||ord(p)+' Precinct';
+ $('wk').textContent=`${p===22?'Central Park':p===14?'Midtown South':p===18?'Midtown North':ord(p)} Precinct, ${boro(p)}. `+(w?'Week of '+dates(w)+'.':"Weekly figures aren't here yet, so see the longer view below.");
+ $('week').hidden=!w;if(w){const n=sum(w.week);$('num').textContent=n;$('numt').textContent=n===1?'serious crime reported that week':'serious crimes reported that week';$('trend').textContent=line(sum(w.month),sum(w.before));
+  $('tab').tBodies[0].replaceChildren(...KIND.map((k,i)=>{const t=el('tr');t.append(el('td','',k),el('td','',w.week[i]),el('td','',w.month[i]),el('td','',w.before[i]));return t}));
+  const[a,b,c]=w.shootings;$('shots').textContent=b?`Shootings in the last four weeks: ${b}. A year ago: ${c}.`:'No shootings reported in the last four weeks.'}
+ const B0=boro(p),mine=CALLS.filter(c=>c.p===p),same=CALLS.filter(c=>c.p&&c.p!==p&&boro(c.p)===B0),L=(mine.length?mine:same.length?same:CALLS).slice().sort((x,y)=>y.at-x.at).slice(0,4);
+ $('radio').hidden=!L.length;$('rsub').textContent=(mine.length?'Real NYPD calls from here':same.length?'No calls from here yet. These are from elsewhere in '+(B0==='Bronx'?'the Bronx':B0):'No calls from here yet. These are from around the city')+', recorded earlier. Early reports can be wrong. Audio: OpenMHz volunteers.';
+ $('calls').replaceChildren(...L.map(c=>{const l=el('li'),b=el('button'),d=el('div');b.innerHTML='<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17" fill="#ece8df"/><path d="M13 10v14l11-7z" fill="#050506"/></svg>';d.append(el('b','',c.type),el('span','',(c.p===p||!c.p?'':NAMES[c.p]+'. ')+c.when.replace('Real call, ','')));b.append(d);b.onclick=()=>hear(c,b);l.append(b);return l}));near()};
+const near=()=>{if(!D)return;const b=boro(cur),L=A.items.filter(x=>x.lang==='English'&&(!x.boros.length||x.boros.includes(BC[b]))).slice(0,2);
+ $('nalerts').replaceChildren(...(L.length?L.map(x=>{const l=el('li');l.append(el('b','',x.title.replace(/\s*-?\s*\([^()]*\)\s*$/,'')),el('span','',new Date(x.time).toLocaleString('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',minute:'2-digit'})));return l}):[el('li','',A.updated?`None for ${b==='Bronx'?'the Bronx':b} in the last three days.`:'Alerts are loading.')]))};
+$('allal').onclick=()=>{location.hash='alerts'};
+const icon=(b,on)=>b.querySelector('path').setAttribute('d',on?'M11 10h4v14h-4zM19 10h4v14h-4z':'M13 10v14l11-7z');
+const halt=()=>{if(au)au.pause();if(playing){icon(playing,false);playing=null}};
+const hear=(c,b)=>{if(playing===b){halt();return}halt();if(!au){au=new Audio();ax=new(window.AudioContext||webkitAudioContext)();an=ax.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=.6;ax.createMediaElementSource(au).connect(an);an.connect(ax.destination);au.onended=halt}
+ ax.resume();au.src=c.file;playing=b;icon(b,true);au.play().catch(()=>{if(playing===b)halt()});draw()};
+const draw=()=>{const c=$('bars'),d=devicePixelRatio||1;c.width=c.clientWidth*d;c.height=c.clientHeight*d;const g=c.getContext('2d'),n=27,s=c.width/n,w=s*.5,F=an&&playing?new Uint8Array(an.frequencyBinCount):null;if(F)an.getByteFrequencyData(F);
+ g.fillStyle=F?'#ece8df':'#55534f';g.beginPath();for(let k=0;k<n;k++){let m=0;if(F){const f=q=>150*24**(q/n)*1024/ax.sampleRate,a=Math.floor(f(k));for(let i=a;i<Math.max(a+1,Math.ceil(f(k+1)));i++)m=Math.max(m,F[i]/255)}const h=Math.max(w,m*m*c.height);g.roundRect(k*s+(s-w)/2,(c.height-h)/2,w,h,w/2)}g.fill();
+ if(playing)still?setTimeout(draw,400):requestAnimationFrame(draw)};
+new ResizeObserver(()=>{if(!playing)draw()}).observe($('bars'));
+// the picture people share, drawn at 1080 by 1350
+const PAGE='https://kevinlp-terminal.github.io/nightbeat/';let blob=null;
+$('share').onclick=async()=>{const p=cur,w=WK[p],c=document.createElement('canvas'),g=c.getContext('2d');c.width=1080;c.height=1350;await Promise.all(['700 100px "Barlow Condensed"','600 40px Barlow','400 40px Barlow'].map(f=>document.fonts.load(f).catch(()=>{})));
+ g.fillStyle='#050506';g.fillRect(0,0,1080,1350);
+ const m=SH.find(q=>q[0]===(SPLIT[p]||p));g.save();g.beginPath();g.rect(0,0,1080,620);g.clip();g.translate(760,330);g.scale(7,7);g.translate(-m[1],-m[2]);for(const q of SH){const t=new Path2D(q[3]);g.fillStyle=q===m?'#4a4742':'#121215';g.fill(t);g.strokeStyle='#050506';g.lineWidth=.5;g.stroke(t)}g.restore();
+ const f=g.createLinearGradient(0,300,0,620);f.addColorStop(0,'#05050600');f.addColorStop(1,'#050506');g.fillStyle=f;g.fillRect(0,300,1080,321);
+ const T=(t,x,y,font,col='#ece8df',al='left')=>{g.font=font;g.fillStyle=col;g.textAlign=al;g.fillText(t,x,y)},H='"Barlow Condensed",Impact,sans-serif',S='Barlow,system-ui,sans-serif';
+ T('Nightbeat NYC',72,112,'700 46px '+H);
+ let z=112,R;const wrap=()=>{g.font=`700 ${z}px ${H}`;R=[''];for(const x of(NAMES[p]||ord(p)+' Precinct').split(' ')){const t=(R.at(-1)+' '+x).trim();if(g.measureText(t).width>936&&R.at(-1))R.push(x);else R[R.length-1]=t}};wrap();while((R.length>2||R.some(x=>g.measureText(x).width>936))&&z>60){z-=6;wrap()}
+ R.forEach((t,k)=>T(t,72,560-(R.length-1-k)*z,`700 ${z}px ${H}`));T('Week of '+dates(w)+', '+w.end.slice(0,4),72,622,'400 38px '+S,'#a3a09a');
+ const n=String(sum(w.week));T(n,72,840,'700 210px '+H);const nx=72+g.measureText(n).width+36;T(n==='1'?'serious crime':'serious crimes',nx,772,'600 46px '+S);T('reported that week',nx,830,'600 46px '+S);
+ KIND.forEach((k,i)=>{const y=925+i*56;T(k,72,y,'400 40px '+S,'#dedbd4');T(w.week[i],1008,y,'600 40px '+S,'#ece8df','right');g.fillStyle='#2a2a2f';g.fillRect(72,y+16,936,2)});
+ T(line(sum(w.month),sum(w.before)),72,1222,'600 34px '+S);T('Early NYPD counts, may change. Murder and sexual offenses not included.',72,1274,'400 27px '+S,'#a3a09a');T('kevinlp-terminal.github.io/nightbeat',72,1312,'400 27px '+S,'#a3a09a');
+ blob=await new Promise(q=>c.toBlob(q,'image/png'));$('pic').src=c.toDataURL('image/png');$('pic').alt=`${NAMES[p]}, week of ${dates(w)}: ${n} serious crimes reported. ${line(sum(w.month),sum(w.before))}`;$('save').href=$('pic').src;$('save').download=`nightbeat-${p}-${w.end}.png`;
+ $('send').hidden=!navigator.share;$('card').showModal()};
+$('send').onclick=async()=>{const d={title:'Nightbeat NYC',text:NAMES[cur]+', week of '+dates(WK[cur]),url:PAGE+'#precinct-'+cur},f=new File([blob],$('save').download,{type:'image/png'});if(navigator.canShare?.({files:[f]}))d.files=[f];try{await navigator.share(d)}catch(e){}};
+$('shut').onclick=()=>$('card').close();
+const show=(p,push)=>{if(!D||!D.rows[p])return;cur=p;$('pct').value=p;
+ if(push)try{localStorage.setItem('nbPct',p)}catch(e){}
  if(push)history.replaceState(null,'','#precinct-'+p);
  const r=D.rows[p],a=sum(r.now),b=sum(r.before),t=trend(a,b),per=a/D.days,span=day(D.start,{month:'long'})+' to '+day(D.end,{month:'long',year:'numeric'});
- $('name').textContent=NAMES[p]||ord(p)+' Precinct';
- $('sum').textContent=`${fmt(a)} serious crimes were reported in the ${ord(p)} Precinct from ${span}, about ${per>=1.5?Math.round(per)+' a day':Math.round(per*7)+' a week'}. `+(t?`That's ${t>0?'up':'down'} ${pc(a,b)} on the same months a year earlier.`:'That\'s about the same as a year earlier.');
+ home(p);
+ $('sum').textContent=`${fmt(a)} serious crimes were reported here from ${span}, about ${per>=1.5?Math.round(per)+' a day':Math.round(per*7)+' a week'}. `+(t?`That's ${t>0?'up':'down'} ${pc(a,b)} on the same months a year earlier.`:'That\'s about the same as a year earlier.');
  const mx=Math.max(...r.now,...r.before,1);
  $('kinds').replaceChildren(...KIND.map((k,i)=>{const x=r.now[i],y=r.before[i],q=trend(x,y),d=el('div','k'),h=el('div'),n=el('i'),m=el('i');h.append(el('b','',k),el('span','',`${fmt(x)}, ${q?(q>0?'up':'down')+' from '+fmt(y):'similar to '+fmt(y)}`));n.style.width=x/mx*100+'%';m.style.width=y/mx*100+'%';d.append(h,n,m);return d}));
  $('key').textContent=`Bright bar: ${D.end.slice(0,4)}. Thin bar: ${+D.end.slice(0,4)-1}. "Similar" means the gap is small enough to be chance. Major theft is mostly property worth over $1,000, plus pickpocketing and snatching.`;
@@ -86,19 +147,19 @@ const alerts=()=>{const w=$('where').value,l=$('lang').value||'English',now=Date
  const L=A.items.filter(x=>x.lang===l&&(!w||!x.boros.length||x.boros.includes(w)));
  $('list').replaceChildren(...L.map(x=>{const li=el('li'),t=el('time','',new Date(x.time).toLocaleString('en-US',{timeZone:'America/New_York',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' in New York');li.dir='auto';li.append(el('h3','',x.title),t,el('p','',x.text));return li}));
  if(A.updated&&!L.length)$('list').append(el('li','','No alerts match this choice.'))};
-const view=()=>{const h=location.hash.slice(1),m=h.match(/^precinct-(\d+)$/),v=m?'area':['alerts','replay'].includes(h)?h:'live',big=v==='live'||v==='replay';$('more').hidden=big;$('less').hidden=!big;if(m)show(+m[1]);
+const view=()=>{const h=location.hash.slice(1),m=h.match(/^precinct-(\d+)$/),v=m?'area':['live','alerts','replay'].includes(h)?h:'area',big=v==='live'||v==='replay';$('more').hidden=big;$('less').hidden=!big;if(m)show(+m[1]);
  for(const s of document.querySelectorAll('[data-view]'))s.hidden=s.id!==v;
  for(const b of document.querySelectorAll('nav button'))b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
- for(const f of document.querySelectorAll('.frame'))if(f.id!==v)f.replaceChildren();else if(!f.firstChild){const e=el('iframe');e.src=v+'.html';e.title=v==='live'?'Live city scanner':'Replay of real 911 calls';e.allow='autoplay';f.append(e)}};
+ if(v!=='area')halt();for(const f of document.querySelectorAll('.frame'))if(f.id!==v)f.replaceChildren();else if(!f.firstChild){const e=el('iframe');e.src=v+'.html';e.title=v==='live'?'Live city scanner':'Replay of real 911 calls';e.allow='autoplay';f.append(e)}};
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{location.hash=b.dataset.v==='area'?'precinct-'+cur:b.dataset.v};
 addEventListener('hashchange',view);$('pct').onchange=e=>show(+e.target.value,true);$('where').onchange=$('lang').onchange=alerts;
 const get=f=>fetch(f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(f);return r.json()});
 view();
-Promise.all([get('data/crime.json'),get('data/precincts.json')]).then(([c,m])=>{D=c;
+Promise.all([get('data/crime.json'),get('data/precincts.json'),get('data/weekly.json').catch(()=>({rows:{}})),get('clips/clips.json').catch(()=>[])]).then(([c,m,w,k])=>{D=c;SH=m;WK=w.rows;CALLS=k;
  for(const[b,max]of B){const g=el('optgroup');g.label=b;for(const p of Object.keys(c.rows).map(Number).filter(p=>boro(p)===b).sort((x,y)=>(NAMES[x]||'').localeCompare(NAMES[y]||'')))g.append(new Option(`${NAMES[p]||'Precinct'} (${ord(p)})`,p));$('pct').append(g)}
  for(const q of m){const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',q[3]);e.dataset.p=q[0];const t=document.createElementNS('http://www.w3.org/2000/svg','title');t.textContent=NAMES[q[0]]||'';e.append(t);e.onclick=()=>show(q[0],true);$('svg').append(e)}
- const h=location.hash.match(/^#precinct-(\d+)$/);show(h&&c.rows[h[1]]?+h[1]:c.rows[cur]?cur:90)}).catch(()=>{$('name').textContent='The figures did not load';$('sum').textContent='Check your connection and refresh the page.'});
-const refresh=()=>loadAlerts().then(a=>{A=a;const was=$('lang').value||'English',S=[...new Set(['English',...a.items.map(x=>x.lang)])];S.sort((x,y)=>(y==='English')-(x==='English')||x.localeCompare(y));$('lang').replaceChildren(...S.map(x=>new Option(x)));$('lang').value=S.includes(was)?was:'English';alerts()}).catch(()=>{$('fresh').textContent='Alerts did not load. See Notify NYC directly.'});
+ const h=location.hash.match(/^#precinct-(\d+)$/);show(h&&c.rows[h[1]]?+h[1]:c.rows[cur]?cur:108)}).catch(()=>{$('name').textContent='The figures did not load';$('sum').textContent='Check your connection and refresh the page.'});
+const refresh=()=>loadAlerts().then(a=>{A=a;const was=$('lang').value||'English',S=[...new Set(['English',...a.items.map(x=>x.lang)])];S.sort((x,y)=>(y==='English')-(x==='English')||x.localeCompare(y));$('lang').replaceChildren(...S.map(x=>new Option(x)));$('lang').value=S.includes(was)?was:'English';alerts();near()}).catch(()=>{$('fresh').textContent='Alerts did not load. See Notify NYC directly.'});
 refresh();setInterval(refresh,300000);
 }
 </script></body></html>
