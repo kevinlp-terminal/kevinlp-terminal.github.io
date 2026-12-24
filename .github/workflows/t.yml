@@ -1,0 +1,17 @@
+name: Nightbeat connection test
+on: {push: {branches: [nightbeat-test]}}
+permissions: {contents: read}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          U=https://www.nyc.gov/assets/nypd/downloads/pdf/crime_statistics/cs-en-us-017pct.pdf
+          g(){ echo "== $1"; shift; curl -sS -o /tmp/o -m 25 -w '%{http_code} %{size_download} %{content_type} %{time_total}\n' "$@" 2>&1; head -c 5 /tmp/o; echo; }
+          g plain $U
+          g named -A "NightbeatNYC/1.0 (+https://kevinlp-terminal.github.io/nightbeat/)" -H "Accept: application/pdf,*/*" $U
+          g http1 --http1.1 $U
+          g page https://www.nyc.gov/site/nypd/stats/crime-statistics/borough-and-precinct-crime-stats.page
+          g opendata "https://data.cityofnewyork.us/resource/n2zq-pubd.json?\$select=max(incident_date)"; cat /tmp/o
+          g s3 https://nyc-compstat-api.s3.amazonaws.com/; head -c 600 /tmp/o
