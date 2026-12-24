@@ -31,18 +31,18 @@ last = q(NOW, select="max(rpt_dt) as m")[0]["m"][:10]
 year = int(last[:4]); y1 = "%d%s" % (year - 1, last[4:])
 S = defaultdict(lambda: dict(now=[0] * 4, hours=[0] * 6))
 months = {str(year): defaultdict(lambda: [0] * 4), str(year - 1): defaultdict(lambda: [0] * 4)}
-G = "station_name,boro_nm,ky_cd"
+G = "station_name,boro_nm,latitude,longitude,ky_cd"
 span = "rpt_dt between '%d-01-01T00:00:00' and '%sT23:59:59'"
 for ds, y, end, key in ((NOW, year, last, "now"), (PAST, year - 1, y1, "before")):
     for r in q(ds, select=G + ",count(*) as n", where=W + " and " + span % (y, end), group=G, order=G) if key == "now" else []:
-        S[r["station_name"].strip(), r.get("boro_nm", "").strip()][key][KY[str(int(float(r["ky_cd"])))]] += int(r["n"])
+        S[r["station_name"].strip(), r.get("boro_nm", "").strip(), r.get("latitude"), r.get("longitude")][key][KY[str(int(float(r["ky_cd"])))]] += int(r["n"])
     top = "%d-12-31" % y if key == "before" else end
     for r in q(ds, select="date_extract_m(rpt_dt) as m,ky_cd,count(*) as n", where=W + " and " + span % (y, top), group="m,ky_cd", order="m,ky_cd"):
         months[str(y)][int(float(r["m"]))][KY[str(int(float(r["ky_cd"])))]] += int(r["n"])
-for r in q(NOW, select="station_name,boro_nm,substring(cmplnt_fr_tm,1,2) as h,count(*) as n", where=W + " and " + span % (year, last),
-           group="station_name,boro_nm,h", order="station_name,boro_nm,h"):
+for r in q(NOW, select="station_name,boro_nm,latitude,longitude,substring(cmplnt_fr_tm,1,2) as h,count(*) as n", where=W + " and " + span % (year, last),
+           group="station_name,boro_nm,latitude,longitude,h", order="station_name,boro_nm,latitude,longitude,h"):
     if r.get("h", "").isdigit():
-        S[r["station_name"].strip(), r.get("boro_nm", "").strip()]["hours"][int(r["h"]) // 4] += int(r["n"])
-rows = [[k[0], k[1], v["now"], v["hours"]] for k, v in sorted(S.items())]
+        S[r["station_name"].strip(), r.get("boro_nm", "").strip(), r.get("latitude"), r.get("longitude")]["hours"][int(r["h"]) // 4] += int(r["n"])
+rows = [[*k, v["now"], v["hours"]] for k, v in sorted(S.items(), key=str)]
 json.dump(dict(last=last, rows=rows, months={y: {m: v for m, v in sorted(d.items())} for y, d in months.items()}), open(sys.argv[1], "w"), separators=(",", ":"))
-print(len(rows), "stations, to", last)
+print(len(rows), "station points, to", last)
