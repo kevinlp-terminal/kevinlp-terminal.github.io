@@ -1,5 +1,7 @@
 // Official Notify NYC messages: straight from the city's feed when the browser is allowed to, otherwise the copy saved by GitHub.
 const FEED = 'https://feeds.everbridge.net/feeds/453003085617722/rss/rss.xml';
+// refreshed about every 30 minutes by GitHub, on its own branch
+const SAVED = 'https://raw.githubusercontent.com/kevinlp-terminal/kevinlp-terminal.github.io/nightbeat-data/alerts.json';
 let direct = true;
 function parseFeed(xml) {
   const doc = new DOMParser().parseFromString(xml, 'text/xml');
@@ -18,6 +20,11 @@ async function loadAlerts() {
     if (!r.ok) throw Error('feed');
     out = { updated: new Date().toISOString(), items: parseFeed(await r.text()) };
   } catch (e) { direct = false; }
+  if (!out) try {
+    const r = await fetch(SAVED, { cache: 'no-cache' });
+    if (!r.ok) throw Error('saved');
+    out = await r.json();
+  } catch (e) {}
   if (!out) { const r = await fetch('data/alerts.json', { cache: 'no-cache' }); if (!r.ok) throw Error('alerts'); out = await r.json(); }
   out.items = out.items.filter(x => Date.now() - Date.parse(x.time) < 3 * 864e5).sort((a, b) => b.time.localeCompare(a.time));
   return out;

@@ -1,0 +1,36 @@
+name: Nightbeat alerts
+
+# Saves official Notify NYC messages to a separate branch, nightbeat-data.
+# It never commits to main, so it can't get in the way of the KEVIN LP refresh.
+on:
+  schedule:
+    - cron: "13,43 * * * *"
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: [".github/workflows/nightbeat-alerts.yml", "nightbeat/update_alerts.py"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nightbeat-alerts
+  cancel-in-progress: true
+
+jobs:
+  alerts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch official alerts
+        run: mkdir out && python3 nightbeat/update_alerts.py out/alerts.json
+      - name: Save to the nightbeat-data branch
+        run: |
+          cd out
+          git init -q -b nightbeat-data
+          git config user.name "Nightbeat bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add alerts.json
+          git commit -q -m "Nightbeat alerts $(date -u +'%d %b %Y %H:%M') UTC"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" nightbeat-data
