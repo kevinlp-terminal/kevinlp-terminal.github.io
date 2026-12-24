@@ -81,7 +81,7 @@ const KIND=['Robbery','Serious assault','Burglary','Major theft','Car theft'],HR
 const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'),boro=n=>B.find(b=>n<=b[1])[0],sum=a=>a.reduce((x,y)=>x+y,0),fmt=n=>n.toLocaleString('en-US');
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const day=(s,o)=>new Date(s+'T12:00').toLocaleDateString('en-US',o);
-let D=null,cur=+(localStorageGet('nbPct'))||108;
+let D=null,cur=+(localStorageGet('nbPct'))||114;
 function localStorageGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 // Two counts differ clearly only when the gap is bigger than ordinary chance: about two standard deviations of a Poisson count
 const trend=(a,b)=>{const g=a-b;return Math.abs(g)<=2*Math.sqrt(a+b)?0:Math.sign(g)};
@@ -91,8 +91,10 @@ let WK={},CALLS=[],SH=[],au=null,ax=null,an=null,playing=null;
 const BC={Manhattan:'MN',Bronx:'BX',Brooklyn:'BK',Queens:'QN','Staten Island':'SI'},still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const dates=w=>day(w.start,{month:'short',day:'numeric'})+' to '+day(w.end,w.start.slice(0,7)===w.end.slice(0,7)?{day:'numeric'}:{month:'short',day:'numeric'});
 const line=(a,b)=>{const t=trend(a,b);return`Over the last four weeks: ${fmt(a)}, `+(t?`${t<0?'down':'up'} from ${fmt(b)} a year ago.`:`about the same as a year ago (${fmt(b)}).`)};
-const home=p=>{const w=WK[p];halt();$('name').textContent=NAMES[p]||ord(p)+' Precinct';
- $('wk').textContent=`${p===22?'Central Park':p===14?'Midtown South':p===18?'Midtown North':ord(p)} Precinct, ${boro(p)}. `+(w?'Week of '+dates(w)+'.':"Weekly figures aren't here yet, so see the longer view below.");
+// weekly figures more than three weeks old are not shown
+const fresh=w=>w&&Date.now()-Date.parse(w.end+'T12:00')<21*864e5?w:null;
+const home=p=>{const w=fresh(WK[p]);halt();$('name').textContent=NAMES[p]||ord(p)+' Precinct';
+ $('wk').textContent=`${p===22?'Central Park':p===14?'Midtown South':p===18?'Midtown North':ord(p)} Precinct, ${boro(p)}. `+(w?'Week of '+dates(w)+'.':"No recent weekly figures for here yet, so see the longer view below.");
  $('week').hidden=!w;if(w){const n=sum(w.week);$('num').textContent=n;$('numt').textContent=n===1?'serious crime reported that week':'serious crimes reported that week';$('trend').textContent=line(sum(w.month),sum(w.before));
   $('tab').tBodies[0].replaceChildren(...KIND.map((k,i)=>{const t=el('tr');t.append(el('td','',k),el('td','',w.week[i]),el('td','',w.month[i]),el('td','',w.before[i]));return t}));
   const[a,b,c]=w.shootings;$('shots').textContent=b?`Shootings in the last four weeks: ${b}. A year ago: ${c}.`:'No shootings reported in the last four weeks.'}
@@ -158,7 +160,7 @@ view();
 Promise.all([get('data/crime.json'),get('data/precincts.json'),get('data/weekly.json').catch(()=>({rows:{}})),get('clips/clips.json').catch(()=>[])]).then(([c,m,w,k])=>{D=c;SH=m;WK=w.rows;CALLS=k;
  for(const[b,max]of B){const g=el('optgroup');g.label=b;for(const p of Object.keys(c.rows).map(Number).filter(p=>boro(p)===b).sort((x,y)=>(NAMES[x]||'').localeCompare(NAMES[y]||'')))g.append(new Option(`${NAMES[p]||'Precinct'} (${ord(p)})`,p));$('pct').append(g)}
  for(const q of m){const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',q[3]);e.dataset.p=q[0];const t=document.createElementNS('http://www.w3.org/2000/svg','title');t.textContent=NAMES[q[0]]||'';e.append(t);e.onclick=()=>show(q[0],true);$('svg').append(e)}
- const h=location.hash.match(/^#precinct-(\d+)$/);show(h&&c.rows[h[1]]?+h[1]:c.rows[cur]?cur:108)}).catch(()=>{$('name').textContent='The figures did not load';$('sum').textContent='Check your connection and refresh the page.'});
+ const h=location.hash.match(/^#precinct-(\d+)$/);show(h&&c.rows[h[1]]?+h[1]:c.rows[cur]?cur:114)}).catch(()=>{$('name').textContent='The figures did not load';$('sum').textContent='Check your connection and refresh the page.'});
 const refresh=()=>loadAlerts().then(a=>{A=a;const was=$('lang').value||'English',S=[...new Set(['English',...a.items.map(x=>x.lang)])];S.sort((x,y)=>(y==='English')-(x==='English')||x.localeCompare(y));$('lang').replaceChildren(...S.map(x=>new Option(x)));$('lang').value=S.includes(was)?was:'English';alerts();near()}).catch(()=>{$('fresh').textContent='Alerts did not load. See Notify NYC directly.'});
 refresh();setInterval(refresh,300000);
 }
