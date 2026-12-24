@@ -54,8 +54,8 @@ header h1{font-size:26px}header p{font-size:14px;color:var(--soft)}
 #said{font-size:15px;color:var(--butter);height:44px;overflow:hidden;line-height:22px}
 #ctl{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px}#ctl>*{flex:1 1 auto}
 </style>
-<section id="radio"><div><span class="big" id="chan">Citywide 1</span><span id="state">Simulated, scanning</span></div><canvas id="wave" aria-hidden="true"></canvas><p id="said"></p></section>
-<nav id="ctl"><button id="play">Pause</button><button id="next">Next area</button><label class="file">Open clips<input type="file" id="clips" accept="audio/*,.m4a,.mp3,.wav" multiple></label><button id="sound" aria-pressed="false">Sound off</button></nav>
+<section id="radio"><div><span class="big" id="chan">Citywide 1</span><span id="state">Scanning</span></div><canvas id="wave" aria-hidden="true"></canvas><p id="said"></p></section>
+<nav id="ctl"><button id="play">Pause</button><button id="next">Next area</button><button id="real" hidden>Real call</button><button id="sound" aria-pressed="false">Sound off</button></nav>
 </main>
 <style>
 #more{padding:24px 16px 40px;max-width:1240px;margin:auto;display:grid;gap:28px}
@@ -65,11 +65,11 @@ header h1{font-size:26px}header p{font-size:14px;color:var(--soft)}
 #log button{width:100%;display:grid;grid-template-columns:92px minmax(0,1fr);text-align:left;background:none;border-radius:0;border-top:1px solid var(--land);padding:10px 0;font-weight:400}
 #log b{display:block}#log span{color:var(--soft);font-size:15px}#log time{color:var(--butter);font-weight:600}
 #load p{margin-bottom:12px;max-width:60ch}.file{display:inline-flex;align-items:center;position:relative;background:var(--butter);color:#050506}.file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:16px}
-#ctl .file{display:flex;justify-content:center;font:600 16px Barlow,system-ui,sans-serif;background:var(--land);color:var(--ink)}#mine{list-style:none;margin:0 0 28px;padding:0}#mine li{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px;padding:8px 0;border-top:1px solid var(--land)}#mine button{display:flex;gap:12px;text-align:left;background:none;padding:0}#mine b{overflow-wrap:anywhere}#mine time{color:var(--butter);flex:none}#msg{margin-top:12px;color:var(--butter)}
+#mine,#calls{list-style:none;margin:0 0 28px;padding:0}#calls li{border-top:1px solid var(--land)}#calls button{width:100%;background:none;border-radius:0;text-align:left;padding:10px 0;font-weight:400}#calls b{display:block}#calls span{color:var(--soft);font-size:15px}#mine li{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px;padding:8px 0;border-top:1px solid var(--land)}#mine button{display:flex;gap:12px;text-align:left;background:none;padding:0}#mine b{overflow-wrap:anywhere}#mine time{color:var(--butter);flex:none}#msg{margin-top:12px;color:var(--butter)}
 </style>
-<dialog id="dlg" aria-labelledby="dlgh"><h2 id="dlgh">Police radio</h2><h3>Open channels</h3><div id="open"></div><p>These open on OpenMHz, a volunteer site. Calls appear shortly after they are made, and all the citywide channels play together there. Use Filter to pick one.</p><h3>Follow it here</h3><ol><li>Open a channel above, press play and leave Autoplay on.</li><li>Come back here and choose Connect.</li><li>Pick the OpenMHz tab and turn on <strong>Also share tab audio</strong>.</li></ol><p>The bars then follow the officers and the simulated voice goes quiet. The sound stays in your browser and is not recorded. Needs Chrome or Edge on a computer.</p><p id="dlgmsg" role="status"></p><div class="row"><button id="connect">Connect</button><button id="dlgx">Close</button></div><details><summary>Precinct channels, encrypted</summary><p>The NYPD has encrypted these, so no app or scanner can play them. Frequencies are shown where they could be confirmed.</p><div id="shut"></div></details></dialog>
+<dialog id="dlg" aria-labelledby="dlgh"><h2 id="dlgh">Police radio</h2><h3>Open channels</h3><div id="open"></div><p>These open on OpenMHz, a volunteer site. Calls appear shortly after they are made, and all the citywide channels play together there. Use Filter to pick one.</p><h3>Follow it here</h3><ol><li>Open a channel above, press play and leave Autoplay on.</li><li>Come back here and choose Connect.</li><li>Pick the OpenMHz tab and turn on <strong>Also share tab audio</strong>.</li></ol><p>The bars then follow the officers. The sound stays in your browser and is not recorded. Needs Chrome or Edge on a computer.</p><p id="dlgmsg" role="status"></p><div class="row"><button id="connect">Connect</button><button id="dlgx">Close</button></div><details><summary>Precinct channels, encrypted</summary><p>The NYPD has encrypted these, so no app or scanner can play them. Frequencies are shown where they could be confirmed.</p><div id="shut"></div></details></dialog>
 <div id="more"><section><h2>Official alerts</h2><select id="boro" aria-label="Borough"><option value="">All boroughs</option><option value="MN">Manhattan</option><option value="BX">Bronx</option><option value="BK">Brooklyn</option><option value="QN">Queens</option><option value="SI">Staten Island</option></select><ol id="log"></ol></section>
-<section id="load"><h2>Your radio clips</h2><p>Download calls from the OpenMHz page under Police radio, then choose Open clips. They play here through the bars, newest last, and stay on your device. Credit OpenMHz if you share them, and don't post fresh calls: early reports can be wrong or put people at risk.</p><p id="clipmsg" role="status"></p><ol id="mine"></ol><h2>What you're seeing</h2><p>White banners are live messages from <a href="https://a858-nycnotify.nyc.gov/notifynyc/">Notify NYC</a>, the city's official alert service. They cover emergencies, weather, transit and roads, and only some police activity.</p><p>Between alerts, the map moves from area to area and reads out what was reported there in the latest NYPD figures. Those figures are not live.</p><p>The voice here is simulated. To hear real officers, use Police radio. It uses the NYPD's open citywide channels on OpenMHz, a separate site run by volunteers. Each call appears there shortly after it's made. The feed sometimes goes offline.</p></section></div>
+<section id="load"><h2>Real calls</h2><p id="rnote">Real NYPD radio, recorded earlier. Early reports are often wrong, and none of these are confirmed. Audio from <a href="https://openmhz.com/system/nypdcw">OpenMHz</a> volunteers, shortened to leave out anything that identifies a person.</p><ol id="calls"></ol><h2>Your radio clips</h2><p>Download calls from the OpenMHz page under Police radio, then choose Open clips. They play here through the bars, newest last, and stay on your device. Credit OpenMHz if you share them, and don't post fresh calls: early reports can be wrong or put people at risk.</p><label class="file">Open clips<input type="file" id="clips" accept="audio/*,.m4a,.mp3,.wav" multiple></label><p id="clipmsg" role="status"></p><ol id="mine"></ol><h2>What you're seeing</h2><p>White banners are live messages from <a href="https://a858-nycnotify.nyc.gov/notifynyc/">Notify NYC</a>, the city's official alert service. They cover emergencies, weather, transit and roads, and only some police activity.</p><p>Between alerts, the map moves from area to area. Where there is a real recorded call, you hear the officers, with the date and time shown. In between, it passes over other areas in silence and shows what was reported there in the latest NYPD figures. Neither is live.</p><p>To hear officers live, use Police radio. It uses the NYPD's open citywide channels on OpenMHz, a separate site run by volunteers. Each call appears there shortly after it's made. The feed sometimes goes offline.</p></section></div>
 <script src="alerts.js"></script>
 <script>
 {
@@ -98,7 +98,7 @@ const place=c=>{cur=c;for(const e of document.querySelectorAll('#land .on'))e.cl
  const hide=c.alert||c.nopin;hide?$('pin').setAttribute('hidden',''):$('pin').removeAttribute('hidden');$('tag').hidden=!!hide;$('tag').textContent=c.tag||'';
  $('when').textContent=c.when;$('type').textContent=c.type;$('where').textContent=c.where;$('said').textContent=c.line;
  $('alert').className=c.alert?'':'quiet';if(c.alert){void $('alert').offsetWidth;$('alert').className='new'}
- $('chan').textContent=c.pcm?'Radio clip':live?'NYPD citywide':c.alert?'Notify NYC':'Area scan';$('state').textContent=vw?'Simulated voice':'Voice could not load';if(c.pcm)begin(c);else if(live){stop();req++;clip=null;talk=performance.now()+6000}else{talk=performance.now()+(vw?20000:7000);say(c.line)}aim()};
+ $('chan').textContent=c.pcm?c.chan||'Radio clip':live?'NYPD citywide':c.alert?'Notify NYC':'Area scan';if(c.pcm)begin(c);else if(live){stop();req++;clip=null;talk=performance.now()+6000}else{hush(c.alert?11000:2600)}aim()};
 const HR=['midnight and 4am','4am and 8am','8am and noon','noon and 4pm','4pm and 8pm','8pm and midnight'];
 const area=p=>{const r=D.rows[p],g=pm.get(p),s=a=>a.reduce((x,y)=>x+y,0),a=s(r.now),b=s(r.before),d=a-b,per=a/D.days,clear=Math.abs(d)>2*Math.sqrt(a+b);
  return{on:[p===116?105:p===121?120:p],x:g[1],y:g[2],w:190,tag:pname(p),when:'Passing over, no live alert',type:NAMES[p]||pname(p),where:pname(p)+', '+boro(p),
@@ -128,13 +128,13 @@ const chan=(tag,name,sub,f)=>{const e=document.createElement(tag),b=document.cre
 $('open').append(...OPEN.map(c=>{const e=chan('a',...c);e.href='https://openmhz.com/system/nypdcw';e.target='_blank';e.rel='noopener';return e}));
 $('shut').append(...Object.keys(NAMES).map(Number).map(p=>chan('div',pname(p),NAMES[p]+', '+boro(p),MHZ[p])));
 $('radio-link').onclick=()=>{if(live)hang();else $('dlg').showModal()};$('connect').onclick=connect;$('dlgx').onclick=()=>$('dlg').close();
-// spoken lines use the device's own voice when it has one, which sounds more natural
-const natural=()=>{if(!snd||!cur||cur.pcm||live||!window.speechSynthesis)return false;const V=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));if(!V.length)return false;
- const u=new SpeechSynthesisUtterance(cur.line),id=req;u.voice=V.find(v=>/natural|neural|premium|enhanced/i.test(v.name))||V.find(v=>/google|samantha|aria|guy|jenny/i.test(v.name))||V[0];u.lang='en-US';u.rate=1.02;u.pitch=.95;
- talk=performance.now()+20000;u.onend=u.onerror=()=>{if(id===req)talk=performance.now()};speechSynthesis.cancel();speechSynthesis.speak(u);return true};
 // clips the viewer opened: decoded and played here, never uploaded
 let queue=[],mine=[];
-const begin=c=>{stop();req++;clip={pcm:c.pcm,rate:c.rate,t:performance.now()};talk=clip.t+c.pcm.length/c.rate*1000;$('state').textContent='Real recording';play()};
+const radio=(x,rate)=>{const a=Math.round(rate*.55),z=Math.round(rate*.28),o=new Float32Array(a+x.length+z);let lp=0,hp=0;
+ const hiss=()=>{const w=Math.random()*2-1;lp+=(w-lp)*.5;hp+=(lp-hp)*.06;return lp-hp};
+ for(let k=0;k<a;k++){const q=k/a;o[k]=hiss()*.2*Math.min(1,k/(rate*.01))*(.35+.65*Math.abs(Math.sin(q*9)))*(q>.93?(1-q)/.07:1)}
+ o.set(x,a);for(let k=0;k<z;k++)o[a+x.length+k]=hiss()*.24*(k/z<.8?1:(1-k/z)/.2);return o};
+const begin=c=>{stop();req++;const q=radio(c.pcm,c.rate);clip={pcm:q,rate:c.rate,t:performance.now()};talk=clip.t+q.length/c.rate*1000;$('state').textContent='Real recording';play()};
 const spot=(k,p)=>{const g=pm.get(p);return{pcm:k.pcm,rate:k.rate,on:g?[p===116?105:p===121?120:p]:[],x:g?g[1]:400,y:g?g[2]:400,w:g?190:830,tag:g?pname(p):'',nopin:!g,when:'Clip you opened, not live',type:g?NAMES[p]:'Police radio',where:g?pname(p)+', '+boro(p):'Location not set',line:'Real radio recording. Early reports can be wrong.'}};
 const shelf=()=>{$('mine').replaceChildren(...mine.map(k=>{const l=document.createElement('li'),b=document.createElement('button'),n=document.createElement('b'),t=document.createElement('time'),q=document.createElement('select');
  t.textContent=Math.round(k.pcm.length/k.rate)+' sec';n.textContent=k.name;b.append(t,n);b.onclick=()=>{fired=performance.now();place(spot(k,k.p));scrollTo({top:0,behavior:still?'auto':'smooth'})};
@@ -145,34 +145,40 @@ $('clips').onchange=async e=>{const F=[...e.target.files].sort((a,b)=>a.lastModi
   const k={name:f.name,pcm:m,rate:a.sampleRate,p:0};mine.unshift(k);queue.push(k)}catch(x){bad++}}
  $('clipmsg').textContent=bad?bad+(bad===1?' file':' files')+' could not be read as audio.':'';shelf();
  if(queue.length){fired=performance.now();place(spot(queue.shift(),0));playing=true;$('play').textContent='Pause'}};
-const next=skip=>{if(!D)return;if(queue.length){const k=queue.shift();place(spot(k,k.p));return}const x=skip?null:urgent();if(x){told.add(x.time+x.title);place(bulletin(x));return}
- if(!tour.length){tour=Object.keys(D.rows).map(Number).filter(p=>pm.has(p));for(let k=tour.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[tour[k],tour[j]]=[tour[j],tour[k]]}
-  try{const m=+localStorage.getItem('nbPct');if(D.rows[m])tour.push(m)}catch(e){}}
- place(area(tour.pop()))};
+const mix=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+let CALLS=[],lastCall=null,loading=0;
+// a real recorded call, played while the map sits on the area it came from
+const callStop=async c=>{const id=++loading,was=cur;fired=performance.now();talk=fired+8000;lastCall=c;
+ try{if(!c.pcm){const q=await fetch(c.file);if(!q.ok)throw Error(c.file);const b=await new OfflineAudioContext(1,1,22050).decodeAudioData(await q.arrayBuffer());c.pcm=b.getChannelData(0);c.rate=b.sampleRate}}
+ catch(e){CALLS=CALLS.filter(x=>x!==c);rack();if(id===loading&&cur===was)talk=0;return}
+ if(id!==loading||cur!==was)return;fired=performance.now();
+ place({...spot(c,c.p),chan:c.chan,when:c.when+', not live',type:c.type,line:c.line,where:c.p?(NAMES[c.p]||pname(c.p))+', '+boro(c.p):'Citywide'})};
+const rack=()=>{$('real').hidden=!CALLS.length;$('calls').replaceChildren(...[...CALLS].reverse().map(c=>{const l=document.createElement('li'),b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('span');
+ n.textContent=c.type;s.textContent=(c.p?pname(c.p)+', '+boro(c.p):'Citywide')+'. '+c.when.replace('Real call, ','');b.append(n,s);b.onclick=()=>{wake();callStop(c);scrollTo({top:0,behavior:still?'auto':'smooth'})};l.append(b);return l}))};
+$('real').onclick=()=>{wake();const o=CALLS.filter(c=>c!==lastCall),p=o.length?o:CALLS;if(p.length)callStop(p[Math.floor(Math.random()*p.length)])};
+const next=skip=>{if(!D)return;loading++;if(queue.length){const k=queue.shift();place(spot(k,k.p));return}const x=skip?null:urgent();if(x){told.add(x.time+x.title);place(bulletin(x));return}
+ if(!tour.length){const has=new Set(CALLS.map(c=>c.p)),P=mix(Object.keys(D.rows).map(Number).filter(p=>pm.has(p)&&!has.has(p))),C=mix([...CALLS]);
+  // every other stop is a real call; with none loaded the map just passes over the areas
+  if(C.length)for(const c of C){if(P.length)tour.push(P.pop());tour.push(c)}else tour=P;tour.reverse();
+  try{const m=+localStorage.getItem('nbPct');if(D.rows[m])!CALLS.length&&tour.push(m)}catch(e){}}
+ const s=tour.pop();typeof s==='object'?callStop(s):place(area(s))};
 const log=()=>{const f=$('boro').value,L=A.items.filter(x=>x.lang==='English'&&(!f||!x.boros.length||x.boros.includes(f)));
  $('log').replaceChildren(...L.map(x=>{const c=bulletin(x),l=document.createElement('li'),b=document.createElement('button'),t=document.createElement('time'),d=document.createElement('div'),n=document.createElement('b'),s=document.createElement('span');
   t.textContent=c.when.split(', ')[1].replace(/ /,'\n');n.textContent=c.type;s.textContent=c.where;d.append(n,s);b.append(t,d);b.onclick=()=>{place(c);scrollTo({top:0,behavior:still?'auto':'smooth'})};l.append(b);return l}));
  if(!L.length){const l=document.createElement('li');l.textContent='No official alerts in the last three days for this choice.';$('log').append(l)}};
 const feed=()=>{const m=minutes();$('src').textContent=m>1e8?'City alerts not connected':m<180?'City alerts checked '+(m<1.5?'just now':Math.round(m)+' min ago'):'City alerts out of date'};
-const poll=async()=>{try{A=await loadAlerts();log()}catch(e){}feed();setTimeout(poll,90000)};
-// sound: the worker returns the dispatcher's audio samples; the same samples are played and drawn
-let clip=null,src=null,req=0,vw=null;
-const stop=()=>{try{speechSynthesis.cancel()}catch(e){}try{src&&src.stop()}catch(e){}src=null};
+const poll=async()=>{const old=A.updated&&new Set(A.items.map(x=>x.time+x.title));try{A=await loadAlerts();log()}catch(e){}feed();const x=old&&urgent();if(x&&!old.has(x.time+x.title)&&D&&playing&&!live&&!queue.length){fired=performance.now();next()}setTimeout(poll,90000)};
+// sound: the samples being played are the ones drawn by the bars
+let clip=null,src=null,req=0;
+const stop=()=>{try{src&&src.stop()}catch(e){}src=null};
 const play=()=>{stop();if(!snd||!clip)return;const off=(performance.now()-clip.t)/1000;if(off>=clip.pcm.length/clip.rate)return;
  const b=ac.createBuffer(1,clip.pcm.length,clip.rate);b.copyToChannel(clip.pcm,0);src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0,Math.max(0,off))};
-const dead=()=>{vw=null;talk=0;$('state').textContent='Voice could not load'};
-// most lines are recorded in a natural voice (Kokoro, Apache 2.0); anything new falls back to the built-in engine
-const LINES=fetch('voice/lines.json').then(r=>r.ok?r.json():{}).catch(()=>({}));try{speechSynthesis.getVoices()}catch(e){}
-const say=async t=>{stop();clip=null;const id=++req,f=(await LINES)[t];if(id!==req)return;
- if(f)try{const r=await fetch(f);if(!r.ok)throw Error(f);const b=await new OfflineAudioContext(1,1,22050).decodeAudioData(await r.arrayBuffer());if(id!==req)return;
-  clip={pcm:b.getChannelData(0),rate:b.sampleRate,t:performance.now()};talk=clip.t+b.duration*1000;$('state').textContent='Simulated voice';play();return}catch(e){if(id!==req)return}
- if(vw)vw.postMessage({id,text:t});else talk=0};
-try{vw=new Worker('voice/worker.js');vw.onerror=dead;vw.onmessage=e=>{const d=e.data;if(d.id!==req)return;if(d.error){console.warn(d.error);dead();return}
- clip={pcm:d.pcm,rate:d.rate,t:performance.now()};talk=clip.t+d.pcm.length/d.rate*1000;$('state').textContent='Simulated voice';natural()||play()}}catch(e){vw=null}
+// nothing here speaks with a computer voice: only real recordings do. Text stops get a short burst of static
+const hush=ms=>{stop();req++;const q=radio(new Float32Array(0),22050);clip={pcm:q,rate:22050,t:performance.now()};talk=clip.t+ms;$('state').textContent='Text only';play()};
 $('sound').onclick=()=>{snd=!snd;$('sound').textContent=snd?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',snd);
  if(snd&&!ac){ac=new (window.AudioContext||webkitAudioContext)();const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;
   const n=ac.createBufferSource(),f=ac.createBiquadFilter();gain=ac.createGain();n.buffer=b;n.loop=true;f.type='bandpass';f.frequency.value=1100;gain.gain.value=0;n.connect(f).connect(gain).connect(ac.destination);n.start()}
- gain.gain.value=snd?.006:0;if(snd){ac.resume();if(cur&&performance.now()>talk&&vw){talk=performance.now()+20000;if(cur.pcm)begin(cur);else say(cur.line)}else natural()||play()}else stop()};
+ gain.gain.value=snd?.006:0;if(snd){ac.resume();if(cur?.pcm&&performance.now()>talk)begin(cur);else play()}else stop()};
 // frequency spectrum: 1024-point FFT of the samples being heard now, grouped into 27 bands from 150 Hz (left) to 3.6 kHz (right)
 const N=1024,re=new Float32Array(N),im=new Float32Array(N);
 const spectrum=()=>{const p=Math.floor((performance.now()-clip.t)/1000*clip.rate)-N/2;
@@ -203,6 +209,6 @@ const tick=t=>{const dt=Math.min(.1,(t-last)/1000);last=t;
  requestAnimationFrame(tick)};
 size();requestAnimationFrame(tick);
 const base=$('sound').onclick;$('sound').onclick=e=>{base();if(snd&&e&&!cur?.pcm){const x=minutes()<180&&A.items.find(x=>x.lang==='English');if(x){told.add(x.time+x.title);fired=performance.now();place(bulletin(x))}}};
-Promise.all([fetch('data/crime.json').then(r=>r.json()),poll()]).then(([c])=>{D=c;fired=performance.now();next()}).catch(()=>{$('type').textContent='The figures did not load';$('where').textContent='Refresh the page to try again'});
+Promise.all([fetch('data/crime.json').then(r=>r.json()),poll(),fetch('clips/clips.json').then(r=>r.ok?r.json():[]).then(c=>{CALLS=c.filter(x=>!x.p||pm.has(x.p));rack()}).catch(()=>{})]).then(([c])=>{D=c;fired=performance.now();next()}).catch(()=>{$('type').textContent='The figures did not load';$('where').textContent='Refresh the page to try again'});
 }
 </script></body></html>
