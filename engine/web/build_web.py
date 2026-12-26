@@ -7,11 +7,14 @@ so it works whether or not Excel has recalculated the workbook. The web page rec
 every premium, spread and health status itself.
 """
 import json
+import os
 import re
 import sys
 from datetime import date, datetime
 
 from openpyxl import load_workbook
+
+import how_section
 
 DEAL_COLS = {  # Deals tab column -> snapshot key
     1: "id", 2: "target", 3: "bidder", 4: "type", 5: "hq", 6: "sector", 7: "op_start", 8: "date27",
@@ -146,6 +149,7 @@ if __name__ == "__main__":
     wb_path, tpl, out = sys.argv[1:4]
     snap = build(wb_path)
     html = open(tpl, encoding="utf-8").read().replace("__SNAPSHOT__", json.dumps(snap).replace("</", "<\\/"))
+    html = html.replace("__HOW__", how_section.build(snap, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
     open(out, "w", encoding="utf-8").write(html)
     print(f"{len(snap['deals'])} deals, {len(snap['prices'])} prices (latest {snap['latest_price']}), "
           f"{len(snap['watch'])} watchlist -> {out}")
